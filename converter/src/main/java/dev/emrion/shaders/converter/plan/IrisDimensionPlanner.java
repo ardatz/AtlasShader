@@ -517,6 +517,7 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 					Res r = switch (s.name()) { // RT helpers (RtPatcher): the TLAS and the block atlas for alpha tests
 						case "emrRtTlas" -> new Res("acceleration_structure", null, null, "emrion_tlas", null);
 						case "emrRtAtlas" -> new Res("sampled_image", null, null, "block_atlas", null);
+						case "vxBlockAtlas" -> new Res("sampled_image", null, null, "voxy_block_atlas", sampler("nearest", "nearest", "clamp", null)); // pack.VoxyPrograms
 						case "emrRtAo" -> new Res("sampled_image", null, null, "emrion_rtao", sampler("nearest", "none", "clamp", null));
 						case "emrRtEntityAtlas" -> new Res("sampled_image", null, null, "emrion_rt_entity_atlas", sampler("nearest", "none", "clamp", null));
 						default -> resolveSampler(c, a.group(), s.name(), s.glslType(), water);

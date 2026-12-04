@@ -56,6 +56,8 @@ public final class IrisPrograms {
 		id("gbuffers_weather", "gbuffers_textured_lit", pa);
 		id("gbuffers_water", "gbuffers_terrain", ts);
 		id("gbuffers_hand_water", "gbuffers_hand", e, pctl);
+		// not an Iris id: the LOD mod's geometry (pack.VoxyPrograms); "position" until it has a layout of its own
+		id("voxy_opaque", null, po);
 		id("shadow", null, li, pa, po, pcl, pctl);
 		id("shadow_solid", "shadow", ts);
 		id("shadow_cutout", "shadow", ts);

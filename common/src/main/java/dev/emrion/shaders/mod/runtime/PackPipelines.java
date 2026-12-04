@@ -67,10 +67,14 @@ public final class PackPipelines {
 	/** False: a foreground build (all cores, counts {@link #BUILT}); true: a background build (2 low-priority threads). */
 	private final boolean background;
 
+	/** The converted pack's folder (SPIR-V paths in the manifest are relative to it). */
+	final Path dir;
+
 	/** {@code vanilla}: every vanilla pipeline that may draw in a world phase, compiled (collected on the render thread). */
 	public PackPipelines(VulkanContext ctx, Path cacheDir, Manifest manifest, Manifest.Dimension dim,
 			Map<RenderPipeline, FrontendRenderPipeline> vanilla, java.util.function.@Nullable BooleanSupplier cancelled, boolean background) {
 		this.ctx = ctx;
+		this.dir = cacheDir;
 		this.cancelled = cancelled;
 		this.background = background;
 		if (!background) {

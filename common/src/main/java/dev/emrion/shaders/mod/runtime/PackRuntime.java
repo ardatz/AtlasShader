@@ -212,6 +212,7 @@ public final class PackRuntime {
 		PbrAtlases.request();
 		var atlas = PbrAtlases.blockAtlas();
 		builtins.put("block_atlas", atlas != null ? view("block atlas", atlas) : dummy);
+		builtins.put("voxy_block_atlas", dummy); // the LOD mod's block textures (converter VoxyPrograms); not bound yet
 		builtins.put("white_depth", whiteDepth());
 		// LabPBR maps of the block atlas for ray hits (native el_hitSpecular); without a resource pack the LabPBR defaults
 		if (dim.resources().stream().anyMatch(r -> "block_atlas_specular".equals(r.builtin()) || "block_atlas_normals".equals(r.builtin()))) {
@@ -273,6 +274,7 @@ public final class PackRuntime {
 		int parities = swapped.isEmpty() ? 1 : 2; // one set of descriptor sets per image assignment
 		for (int i = 1; i < sizes.length; i += 2) sizes[i] *= parities;
 		pool = new DescriptorPool(ctx, (upscale ? n + 1 : n) * parities, sizes);
+		poolSizes = sizes.clone();
 		for (var fs : dim.flipStates()) sets[fs.id()] = buildSet(fs);
 		if (upscale) initUpscaler();
 		if (!swapped.isEmpty()) {
@@ -637,6 +639,11 @@ public final class PackRuntime {
 
 	private long buildSet(Manifest.FlipState flip) {
 		long set = pool.allocate(pipelines.setLayout);
+		writeSet(set, flip);
+		return set;
+	}
+
+	private void writeSet(long set, Manifest.FlipState flip) {
 		var res = bindingResource[flip.id()];
 		for (var r : dim.resources()) {
 			switch (r.kind()) {
@@ -682,7 +689,6 @@ public final class PackRuntime {
 				default -> throw new IllegalArgumentException("unknown resource kind " + r.kind());
 			}
 		}
-		return set;
 	}
 
 	private long sampler(Manifest.SamplerDef def) {
@@ -726,7 +732,36 @@ public final class PackRuntime {
 	}
 
 	/** Releases everything after the frames in flight retired. The pipelines and {@link Shared} are released by their owner. */
+	// ---- the LOD mod's program (FrameExecutor.voxyOpaquePass) ----
+
+	private int[] poolSizes;
+	private DescriptorPool voxyPool;
+	/** One set per image assignment ({@link #sets} array) and the atlas view written into it. */
+	private final Map<long[], long[]> voxySets = new java.util.IdentityHashMap<>();
+
+	/**
+	 * Set 1 for the LOD mod's program: the flip state's set with its block atlas in place. A changed atlas view rewrites
+	 * the set, so the caller may only replace its atlas while the device is idle. Always for the same flip state.
+	 */
+	long voxySet(Manifest.FlipState flip, long atlasView) {
+		long[] cached = voxySets.get(sets);
+		if (cached != null && cached[1] == atlasView) return cached[0];
+		if (voxyPool == null) voxyPool = new DescriptorPool(ctx, 2, poolSizes); // two image assignments at most
+		Img atlas = new Img("voxy atlas", null);
+		atlas.sampled = atlasView;
+		builtins.put("voxy_block_atlas", atlas);
+		try {
+			long set = cached != null ? cached[0] : voxyPool.allocate(pipelines.setLayout);
+			writeSet(set, flip);
+			voxySets.put(sets, new long[] {set, atlasView});
+			return set;
+		} finally {
+			builtins.put("voxy_block_atlas", dummy);
+		}
+	}
+
 	public void destroyLater() {
+		if (voxyPool != null) voxyPool.destroyLater();
 		if (pool != null) pool.destroyLater();
 		if (ring != null) ring.destroyLater();
 		if (rtAo != null) rtAo.destroyLater();

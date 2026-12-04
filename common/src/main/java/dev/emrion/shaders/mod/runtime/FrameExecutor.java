@@ -288,6 +288,44 @@ public final class FrameExecutor {
 	 * plus shadowtex0. MC draws into it; the swap picks {@code ctx}'s pipelines.
 	 * The caller binds MC's default uniforms if MC does not, closes the pass and calls {@link #endPhase}.
 	 */
+	/**
+	 * What the LOD mod needs to draw its geometry with the pack's {@code voxy_opaque} program, after the pack's opaque
+	 * geometry and before the deferred passes ({@code advanceTo("translucent")}). Its pipeline layout is its own set 0,
+	 * then {@code set1Layout}, with one push constant range of {@code pushConstantSize} bytes for all stages (as
+	 * Descriptors.pipelineLayout). Colour views are in GENERAL, in fragment output location order; the depth attachment
+	 * is the LOD mod's own. The vertex interface is described in the converter's VoxyPrograms.
+	 */
+	public record VoxyPass(byte[] fragmentSpirv, long set1Layout, int pushConstantSize, long set1, int[] dynamicOffsets,
+			long[] colorViews, int[] colorFormats, int width, int height) {}
+
+	/** Null if the running pack has no LOD program. {@code atlasView}: the LOD block textures, in GENERAL. Render thread. */
+	public @Nullable VoxyPass voxyOpaquePass(long atlasView) {
+		var program = dim.programs().get("voxy_opaque");
+		var opaque = dim.frame().stream().filter(c -> c.cmd().equals("geometry") && c.phase().equals("opaque")).findFirst().orElse(null);
+		if (aborted || cursor < 0 || program == null || opaque == null) return null;
+		var flip = rt.flipState(opaque.flipState());
+		int count = program.outputs().size();
+		long[] views = new long[count];
+		int[] formats = new int[count];
+		int width = 0, height = 0;
+		for (var out : program.outputs()) {
+			var img = rt.read(out.target(), flip); // as the opaque geometry's own attachments
+			views[out.location()] = img.attach;
+			formats[out.location()] = img.vkFormat;
+			width = img.width;
+			height = img.height;
+		}
+		byte[] spirv;
+		try {
+			spirv = java.nio.file.Files.readAllBytes(pp.dir.resolve(program.stages().fragment().spv()));
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		var push = rt.manifest.uniforms().pushConstants();
+		int[] offsets = {dynamicOffsets[0], phaseOffset(UniformSystem.Phase.WORLD, GeometryHooks.TERRAIN_SOLID)};
+		return new VoxyPass(spirv, pp.setLayout, push == null ? 0 : push.size(), rt.voxySet(flip, atlasView), offsets, views, formats, width, height);
+	}
+
 	public RenderPass beginPhase(Manifest.Command g, GbufferPipelines.Context ctx, UniformSystem.Phase phase, int stage) {
 		Profiler.mark("MC (between our passes)");
 		var flip = rt.flipState(g.flipState());
