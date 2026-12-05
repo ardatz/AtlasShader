@@ -91,6 +91,13 @@ public final class RtScene {
 		public boolean removed;
 		/** In a build queue; entries beyond the RT distance stay unqueued until the camera comes near (keepInRange). */
 		public boolean waiting;
+		/**
+		 * Far casters ({@link RtFarGeometry}): outside the RT distance rules, in the TLAS under {@link #FAR_MASK} only, and
+		 * positions without vertex attributes, so only rays that never shade a hit may ask for that mask.
+		 */
+		boolean far;
+		/** A far entry's BLAS build input, freed once the build is recorded. */
+		@Nullable RawBuffer farPositions;
 
 		/** Origin in world blocks. */
 		public Entry(ChunkSectionLayer layer, int x, int y, int z, int quads) {
@@ -106,8 +113,14 @@ public final class RtScene {
 		}
 	}
 
+	/** Instance mask of far casters: the sun shadow rays include it. */
+	static final int FAR_MASK = 0x40;
+
 	private final VulkanContext ctx = VulkanContext.get();
 	private final long scratchAlign;
+	/** Far casters (RtFarGeometry), and those of them still without a BLAS. */
+	private final java.util.Set<Entry> farEntries = new java.util.LinkedHashSet<>();
+	private final ArrayDeque<Entry> farPending = new ArrayDeque<>();
 	/** This frame's built section layers (SodiumRt), written into the TLAS. */
 	public final List<Entry> external = new ArrayList<>();
 	private final dev.emrion.shaders.mod.compat.sodium.SodiumRt sodium;
@@ -197,6 +210,8 @@ public final class RtScene {
 	private void destroy() {
 		if (scratch != null) scratch.destroyLater();
 		if (indices != null) indices.destroyLater();
+		for (Entry e : new ArrayList<>(farEntries)) removeFar(e);
+		farPending.clear();
 		if (entities != null) entities.destroy();
 		entities = null;
 		for (int r = 0; r < RING; r++) if (instances[r] != null) instances[r].destroyLater();
@@ -235,11 +250,11 @@ public final class RtScene {
 			var maxPrims = stack.mallocInt(1);
 			var ommGeom = VkAccelerationStructureTrianglesOpacityMicromapEXT.calloc(stack);
 			var ommUsage = VkMicromapUsageEXT.calloc(1, stack);
-			RtOmm.Map micromap = omm != null && ommOn && !pending.isEmpty() ? omm.prepare(cb) : null;
+			RtOmm.Map micromap = omm != null && ommOn && !pending.isEmpty() && !pending.peek().far ? omm.prepare(cb) : null; // a batch is all far or none
 			while (!pending.isEmpty()) {
 				Entry e = pending.poll();
 				e.waiting = false;
-				if (e.removed || !near(e, cam, maxDist, QUEUE_MARGIN)) continue; // left the range while queued: queued again on the way back
+				if (e.removed || !e.far && !near(e, cam, maxDist, QUEUE_MARGIN)) continue; // left the range while queued: queued again on the way back
 				ensureIndices(e.quads);
 				if (micromap != null && e.layer == ChunkSectionLayer.CUTOUT) omm.attach(e, micromap);
 				fillGeometry(geom.get(0), e, ommGeom, ommUsage);
@@ -406,6 +421,53 @@ public final class RtScene {
 		}
 	}
 
+	// ---- far casters ----------------------------------------------------------------------------------------------------
+
+	/** An entry over {@code quads} quads of tightly packed float positions (4 per quad) at {@code source}, relative to (x, y, z). */
+	Entry addFar(int x, int y, int z, long source, int quads) {
+		Entry e = new Entry(ChunkSectionLayer.SOLID, x, y, z, quads);
+		long bytes = quads * 4L * 12;
+		e.farPositions = new RawBuffer(ctx, bytes, VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR
+				| VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT, true, "rt far positions");
+		MemoryUtil.memCopy(source, e.farPositions.mapped, bytes); // host writes are visible to the submit that builds
+		e.posAddr = e.farPositions.address();
+		e.far = true;
+		e.waiting = true;
+		farEntries.add(e);
+		farPending.add(e);
+		return e;
+	}
+
+	void removeFar(Entry e) {
+		if (!farEntries.remove(e)) return;
+		freeFarPositions(e);
+		drop(e);
+	}
+
+	private void freeFarPositions(Entry e) {
+		if (e.farPositions != null) e.farPositions.destroyLater();
+		e.farPositions = null;
+	}
+
+	/** Records the BLAS of newly added far casters, a bounded number per frame. */
+	private void buildFar(VkCommandBuffer cb) {
+		if (farPending.isEmpty()) return;
+		ArrayDeque<Entry> batch = new ArrayDeque<>();
+		long tris = 0;
+		while (!farPending.isEmpty() && tris < BUDGET / 4 && batch.size() < MAX_BUILDS / 4) {
+			Entry e = farPending.poll();
+			if (e.removed) continue;
+			tris += e.quads * 2L;
+			batch.add(e);
+		}
+		if (batch.isEmpty()) return;
+		List<Entry> built = new ArrayList<>(batch);
+		// the builds before this one used the scratch ring from offset 0 as well
+		Barriers.memory(cb, AS_BUILD, AS_WRITE | AS_READ, AS_BUILD, AS_WRITE | AS_READ);
+		buildPending(cb, batch);
+		for (Entry e : built) freeFarPositions(e); // through the destroy queue: the recorded build still reads them
+	}
+
 	/** RtQuadIndices: 0,1,2, 2,3,0 + 4k (MC's quad winding) for at least {@code quads} quads; grown by doubling. */
 	void ensureIndices(int quads) {
 		if (quads <= indexQuads) return;
@@ -487,6 +549,7 @@ public final class RtScene {
 			compactWorstNs = Math.max(compactWorstNs, ns);
 		}
 		sodium.update(cb, cam);
+		buildFar(cb);
 		Profiler.mark(cb, "RT: BLAS builds");
 		long inst = instances[frame].mapped, sec = sections.mapped + (long) frame * CAPACITY * 16;
 		// entities captured in this frame's shadow pass are added after it (refreshEntities); here they would be a frame old
@@ -500,6 +563,7 @@ public final class RtScene {
 		int i = 0;
 		sectionKey = 0;
 		for (Entry e : external) i = instance(inst, sec, i, e, cam, maxDist);
+		for (Entry e : farEntries) if (e.built()) i = instance(inst, sec, i, e, cam, maxDist);
 		sectionInstances = i;
 		if (entities != null && !deferEntities) i = entities.writeInstances(inst, sec, i, CAPACITY, frame * CAPACITY, cam);
 		// shortcut: a frame whose shadow pass then does not run (a pack switch) keeps last frame's TLAS, one frame off
@@ -559,7 +623,7 @@ public final class RtScene {
 
 	/** Writes e's TLAS instance and section-table entry at slot i unless it is beyond the RT distance or the TLAS is full; returns the next slot. */
 	private int instance(long inst, long sec, int i, Entry e, Vec3 cam, double maxDist) {
-		if (!near(e, cam, maxDist, 8)) return i;
+		if (!e.far && !near(e, cam, maxDist, 8)) return i;
 		if (i == CAPACITY) {
 			if (!overflowWarned) EmrionShadersClient.LOG.warn("RT: more than {} instances, the rest is left out (-Demrion.rt.maxInstances)", CAPACITY);
 			overflowWarned = true;
@@ -574,7 +638,7 @@ public final class RtScene {
 		MemoryUtil.memPutFloat(a + 32, 0f); MemoryUtil.memPutFloat(a + 36, 0f); MemoryUtil.memPutFloat(a + 40, 1f);
 		MemoryUtil.memPutFloat(a + 44, (float) (e.z - cam.z));
 		// 0x01 solid and cutout terrain, 0x20 solid only (RTX block light on plants: other plants do not shadow them), 0x02 translucent
-		int mask = e.layer == ChunkSectionLayer.TRANSLUCENT ? 0x02 : e.layer == ChunkSectionLayer.CUTOUT ? 0x01 : 0x21;
+		int mask = e.far ? FAR_MASK : e.layer == ChunkSectionLayer.TRANSLUCENT ? 0x02 : e.layer == ChunkSectionLayer.CUTOUT ? 0x01 : 0x21;
 		MemoryUtil.memPutInt(a + 48, (frame * CAPACITY + i) | mask << 24); // instanceCustomIndex = section table entry
 		MemoryUtil.memPutInt(a + 52, VK_GEOMETRY_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT_KHR << 24);
 		MemoryUtil.memPutLong(a + 56, e.blasAddr);

@@ -65,7 +65,7 @@ vec3 emrRtxShadowTerm(vec3 shadowPos, float n, int rays, float tMin, bool useMap
 	for (int i = 0; i < rays; i++) {
 		vec2 d = emrRtDiskSample(i - i0, rays - i0, i0 > 0 ? fract(n + 0.5) : n, m) * emrRt_shadows_sun;
 		vec3 dir = normalize(l + t * d.x + bt * d.y);
-		uint mask = emrRt_shadows_entities != 0 ? 0x0Du : 0x01u;
+		uint mask = emrRt_shadows_entities != 0 ? 0x4Du : 0x41u; // 0x40: far casters (RtFarGeometry)
 		float v = emrRtNearEntities(emrRtxShVisibility(origin, dir, max(tMin, emrRtTerrainMin), 512.0, mask), origin, dir, tMin, mask);
 		vis += v * emrRtxShTint;
 		glass = glass || (v > 0.0 && emrRtxShTint != vec3(1.0) && !emrRtxShWet);

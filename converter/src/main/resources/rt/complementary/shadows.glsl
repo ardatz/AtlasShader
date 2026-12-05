@@ -116,7 +116,7 @@ float emrRtSunVisibility(vec3 shadowPos, float offset, float n, int rays, float 
 	for (int i = 0; i < rays; i++) {
 		vec2 d = emrRtDiskSample(i - i0, rays - i0, i0 > 0 ? fract(n + 0.5) : n, m) * cone;
 		vec3 dir = normalize(l + t * d.x + b * d.y);
-		uint mask = emrRt_shadows_entities != 0 ? 0x0Du : 0x01u;
+		uint mask = emrRt_shadows_entities != 0 ? 0x4Du : 0x41u; // 0x40: far casters (RtFarGeometry)
 		float v = emrRtNearEntities(emrRtVisibilityMask(origin, dir, max(tMin, emrRtTerrainMin), 512.0, mask), origin, dir, tMin, mask);
 		vis += v;
 		if (v < 1.0 && emrRtShEntity) ent += 1.0;
