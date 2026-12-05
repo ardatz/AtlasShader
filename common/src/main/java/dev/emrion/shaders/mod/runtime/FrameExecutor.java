@@ -293,10 +293,12 @@ public final class FrameExecutor {
 	 * geometry and before the deferred passes ({@code advanceTo("translucent")}). Its pipeline layout is its own set 0,
 	 * then {@code set1Layout}, with one push constant range of {@code pushConstantSize} bytes for all stages (as
 	 * Descriptors.pipelineLayout). Colour views are in GENERAL, in fragment output location order, and so is the depth view:
-	 * the LODs' own depth (forward Z, cleared to 1 each frame), which the pack reads as vxDepthTexOpaque. The vertex interface is described in the converter's VoxyPrograms.
+	 * the LODs' own depth (forward Z, cleared to 1 each frame), which the pack reads as vxDepthTexOpaque.
+	 * {@code vanillaDepthView}: depthtex0 (in GENERAL, sampled), for the LOD mod's occlusion culling. The vertex interface is described in the converter's VoxyPrograms.
 	 */
 	public record VoxyPass(byte[] fragmentSpirv, long set1Layout, int pushConstantSize, long set1, int[] dynamicOffsets,
-			long[] colorViews, int[] colorFormats, long depthView, long depthImage, int depthFormat, int width, int height) {}
+			long[] colorViews, int[] colorFormats, long depthView, long depthImage, int depthFormat, int width, int height,
+			long vanillaDepthView) {}
 
 	/** Null if the running pack has no LOD program. {@code atlasView}: the LOD block textures, in GENERAL. Render thread. */
 	public @Nullable VoxyPass voxyOpaquePass(long atlasView) {
@@ -328,7 +330,8 @@ public final class FrameExecutor {
 			height = img.height;
 		}
 		var depth = rt.image(depthName, "main");
-		if (depth == null) return null;
+		var vanilla = rt.image("depthtex0", "main");
+		if (depth == null || vanilla == null) return null;
 		byte[] spirv;
 		try {
 			spirv = java.nio.file.Files.readAllBytes(pp.dir.resolve(program.stages().fragment().spv()));
@@ -338,7 +341,7 @@ public final class FrameExecutor {
 		var push = rt.manifest.uniforms().pushConstants();
 		int[] offsets = {dynamicOffsets[0], phaseOffset(UniformSystem.Phase.WORLD, GeometryHooks.TERRAIN_SOLID)};
 		return new VoxyPass(spirv, pp.setLayout, push == null ? 0 : push.size(), rt.voxySet(flip, atlasView), offsets, views, formats,
-				depth.attach, depth.image, depth.vkFormat, width, height);
+				depth.attach, depth.image, depth.vkFormat, width, height, vanilla.sampled);
 	}
 
 	public RenderPass beginPhase(Manifest.Command g, GbufferPipelines.Context ctx, UniformSystem.Phase phase, int stage) {
