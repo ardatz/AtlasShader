@@ -158,7 +158,39 @@ public final class VoxyPrograms {
 				uniform sampler2D vxDepthTexTrans;
 				""" + uniforms.substring(b));
 		put(files, ROOT + "lib/common.glsl", "#ifndef VOXY\n#define VOXY\n#endif\n" + common);
+		crossFade(pack, files, "gbuffers_terrain", "    float smoothnessD = 0.0, materialMask = 0.0;\n");
+		crossFade(pack, files, "gbuffers_water", "    vec3 screenPos = vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), gl_FragCoord.z);\n");
 	}
+
+	/**
+	 * A newly built chunk section appears at once over its LOD, with shadows and ambient occlusion the LOD does not have.
+	 * Instead it dissolves in over Sodium's chunk fade time: the share of pixels it draws follows {@code mc_chunkFade}, the
+	 * LOD fills the rest (its fragments go where no vanilla depth was written), and temporal accumulation blends the two.
+	 * The pack's own fade (from fog and sky light) is switched off. The discard sits before the pack's alpha test, so a
+	 * depth prepass patched in there makes the same choice. {@code before}: the first such line after {@code void main()}.
+	 */
+	private static void crossFade(PackSource pack, SortedMap<String, byte[]> files, String program, String before) throws IOException {
+		String path = ROOT + "program/" + program + ".glsl";
+		String s = text(pack, path);
+		if (s == null) return;
+		String in = "    flat in float chunkFade;\n", out = "    flat out float chunkFade;\n";
+		String set = "chunkFade = mc_chunkFade < 0.0 ? 1.0 : mc_chunkFade;";
+		int main = s.indexOf("void main()");
+		int at = main < 0 ? -1 : s.indexOf(before, main);
+		if (at < 0 || !s.contains(in) || !s.contains(out) || !s.contains(set)) return; // another pack layout: it keeps its own fade
+		s = s.substring(0, at) + FADE + s.substring(at);
+		s = s.replace(in, in + "    flat in float vxChunkFade;\n").replace(out, out + "    flat out float vxChunkFade;\n")
+				.replace(set, "vxChunkFade = mc_chunkFade < 0.0 ? 1.0 : mc_chunkFade;\n        chunkFade = 1.0;");
+		put(files, path, s);
+	}
+
+	/** Interleaved gradient noise, moved every frame. */
+	private static final String FADE = """
+			    #ifdef IRIS_FEATURE_FADE_VARIABLE
+			        if (vxChunkFade < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))
+			                + 0.6180339887 * mod(float(frameCounter), 64.0)) >= vxChunkFade) discard;
+			    #endif
+			""";
 
 	/** Placeholder: the LOD mod brings its own vertex stage. */
 	private static final String VERTEX = """
