@@ -296,11 +296,23 @@ public final class FrameExecutor {
 	 * the LODs' own depth (forward Z, cleared to 1 each frame), which the pack reads as vxDepthTexOpaque. The vertex interface is described in the converter's VoxyPrograms.
 	 */
 	public record VoxyPass(byte[] fragmentSpirv, long set1Layout, int pushConstantSize, long set1, int[] dynamicOffsets,
-			long[] colorViews, int[] colorFormats, long depthView, int depthFormat, int width, int height) {}
+			long[] colorViews, int[] colorFormats, long depthView, long depthImage, int depthFormat, int width, int height) {}
 
 	/** Null if the running pack has no LOD program. {@code atlasView}: the LOD block textures, in GENERAL. Render thread. */
 	public @Nullable VoxyPass voxyOpaquePass(long atlasView) {
-		var program = dim.programs().get("voxy_opaque");
+		return voxyPass("voxy_opaque", "vxdepth", atlasView);
+	}
+
+	/**
+	 * As {@link #voxyOpaquePass} for {@code voxy_translucent}, blended after it. Its depth is the second LOD depth
+	 * (vxDepthTexTrans): the LOD mod copies the opaque one into it before drawing.
+	 */
+	public @Nullable VoxyPass voxyTranslucentPass(long atlasView) {
+		return voxyPass("voxy_translucent", "vxdepthtrans", atlasView);
+	}
+
+	private @Nullable VoxyPass voxyPass(String name, String depthName, long atlasView) {
+		var program = dim.programs().get(name);
 		var opaque = dim.frame().stream().filter(c -> c.cmd().equals("geometry") && c.phase().equals("opaque")).findFirst().orElse(null);
 		if (aborted || cursor < 0 || program == null || opaque == null) return null;
 		var flip = rt.flipState(opaque.flipState());
@@ -315,7 +327,7 @@ public final class FrameExecutor {
 			width = img.width;
 			height = img.height;
 		}
-		var depth = rt.image("vxdepth", "main");
+		var depth = rt.image(depthName, "main");
 		if (depth == null) return null;
 		byte[] spirv;
 		try {
@@ -326,7 +338,7 @@ public final class FrameExecutor {
 		var push = rt.manifest.uniforms().pushConstants();
 		int[] offsets = {dynamicOffsets[0], phaseOffset(UniformSystem.Phase.WORLD, GeometryHooks.TERRAIN_SOLID)};
 		return new VoxyPass(spirv, pp.setLayout, push == null ? 0 : push.size(), rt.voxySet(flip, atlasView), offsets, views, formats,
-				depth.attach, depth.vkFormat, width, height);
+				depth.attach, depth.image, depth.vkFormat, width, height);
 	}
 
 	public RenderPass beginPhase(Manifest.Command g, GbufferPipelines.Context ctx, UniformSystem.Phase phase, int stage) {

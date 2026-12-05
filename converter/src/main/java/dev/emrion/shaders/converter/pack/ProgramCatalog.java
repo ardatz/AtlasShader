@@ -22,7 +22,7 @@ public final class ProgramCatalog {
 			"gbuffers_block_translucent", "gbuffers_beaconbeam", "gbuffers_item", "gbuffers_entities",
 			"gbuffers_entities_translucent", "gbuffers_lightning", "gbuffers_particles", "gbuffers_particles_translucent",
 			"gbuffers_entities_glowing", "gbuffers_armor_glint", "gbuffers_spidereyes", "gbuffers_hand", "gbuffers_weather",
-			"gbuffers_water", "gbuffers_hand_water", VoxyPrograms.PROGRAM);
+			"gbuffers_water", "gbuffers_hand_water", VoxyPrograms.PROGRAM, VoxyPrograms.TRANSLUCENT);
 
 	public static final List<String> SHADOW = List.of("shadow", "shadow_solid", "shadow_cutout", "shadow_water",
 			"shadow_entities", "shadow_lightning", "shadow_block");

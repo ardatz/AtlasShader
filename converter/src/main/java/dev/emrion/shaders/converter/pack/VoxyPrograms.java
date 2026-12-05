@@ -27,6 +27,8 @@ public final class VoxyPrograms {
 	private VoxyPrograms() {}
 
 	public static final String PROGRAM = "voxy_opaque";
+	/** Water and other see-through LODs ({@code voxy_translucent.glsl}), blended over the opaque ones. */
+	public static final String TRANSLUCENT = "voxy_translucent";
 
 	private static final String ROOT = "shaders/";
 
@@ -101,6 +103,9 @@ public final class VoxyPrograms {
 		String patched = replaceCamera(body);
 		if (patched == null) return pack;
 
+		String waterBody = text(pack, ROOT + "program/" + TRANSLUCENT + ".glsl");
+		String translucent = waterBody == null ? null : replaceCamera(waterBody);
+
 		SortedMap<String, byte[]> files = new TreeMap<>();
 		for (String path : pack.list()) files.put(path, pack.read(path).orElseThrow());
 		String declarations = declarations(pack, json);
@@ -111,21 +116,20 @@ public final class VoxyPrograms {
 			if (files.containsKey(folder + PROGRAM + ".fsh")) continue;
 			// the dimension file: its defines, then an include of the shared body
 			List<String> defines = text(pack, path).lines().map(String::strip).filter(l -> l.startsWith("#define ")).toList();
-			put(files, folder + PROGRAM + ".fsh", fragment(defines, declarations, drawBuffers(json)));
-			put(files, folder + PROGRAM + ".vsh", """
-					#version 130
-					flat out uvec4 vxInter;
-					out vec2 vxUv;
-					void main() {
-					    vxInter = uvec4(0u);
-					    vxUv = vec2(0.0);
-					    gl_Position = ftransform();
-					}
-					""");
+			put(files, folder + PROGRAM + ".fsh", fragment(defines, declarations, drawBuffers(json, "opaqueDrawBuffers"), PROGRAM, MAIN));
+			put(files, folder + PROGRAM + ".vsh", VERTEX);
+			String water = folder + TRANSLUCENT + ".glsl";
+			if (translucent != null && pack.exists(water) && !files.containsKey(folder + TRANSLUCENT + ".fsh")) {
+				List<String> waterDefines = text(pack, water).lines().map(String::strip).filter(l -> l.startsWith("#define ")).toList();
+				put(files, folder + TRANSLUCENT + ".fsh",
+						fragment(waterDefines, declarations, drawBuffers(json, "translucentDrawBuffers"), TRANSLUCENT, translucentMain()));
+				put(files, folder + TRANSLUCENT + ".vsh", VERTEX);
+			}
 			added = true;
 		}
 		if (!added) return pack;
 		put(files, ROOT + "program/voxy_opaque_body.glsl", patched);
+		if (translucent != null) put(files, ROOT + "program/voxy_translucent_body.glsl", translucent);
 		prepareOtherPrograms(pack, files);
 		return PackSource.of(pack.name(), files);
 	}
@@ -156,7 +160,26 @@ public final class VoxyPrograms {
 		put(files, ROOT + "lib/common.glsl", "#ifndef VOXY\n#define VOXY\n#endif\n" + common);
 	}
 
-	private static String fragment(List<String> defines, String declarations, String drawBuffers) {
+	/** Placeholder: the LOD mod brings its own vertex stage. */
+	private static final String VERTEX = """
+			#version 130
+			flat out uvec4 vxInter;
+			out vec2 vxUv;
+			void main() {
+			    vxInter = uvec4(0u);
+			    vxUv = vec2(0.0);
+			    gl_Position = ftransform();
+			}
+			""";
+
+	/** {@link #MAIN} for see-through quads: texels keep their alpha, only empty ones are cut. */
+	private static String translucentMain() {
+		String opaque = "    if ((vxInter.x & 1u) == 1u && texel.a <= 0.1) discard;\n    colour.a = 1.0;\n";
+		if (!MAIN.contains(opaque)) throw new IllegalStateException("LOD fragment layout changed");
+		return MAIN.replace(opaque, "    if (texel.a == 0.0) discard;\n");
+	}
+
+	private static String fragment(List<String> defines, String declarations, String drawBuffers, String program, String main) {
 		StringBuilder s = new StringBuilder("#version 130\n");
 		defines.forEach(d -> s.append(d).append('\n'));
 		s.append("#ifndef VOXY\n#define VOXY\n#endif\n");
@@ -164,8 +187,8 @@ public final class VoxyPrograms {
 		s.append("struct VoxyFragmentParameters { vec4 sampledColour; vec2 tile; vec2 uv; uint face; uint modelId; vec2 lightMap; vec4 tinting; uint customId; };\n");
 		s.append("flat in uvec4 vxInter;\nin vec2 vxUv;\nuniform sampler2D vxBlockAtlas;\n");
 		s.append(declarations);
-		s.append("#include \"/program/voxy_opaque_body.glsl\"\n");
-		s.append(MAIN);
+		s.append("#include \"/program/").append(program).append("_body.glsl\"\n");
+		s.append(main);
 		return s.toString();
 	}
 
@@ -200,9 +223,9 @@ public final class VoxyPrograms {
 		return s.toString();
 	}
 
-	private static String drawBuffers(String json) {
+	private static String drawBuffers(String json, String key) {
 		List<String> buffers = new ArrayList<>();
-		Matcher m = Pattern.compile("\\d+").matcher(block(json, "\"opaqueDrawBuffers\"\\s*:\\s*\\[(.*?)\\]"));
+		Matcher m = Pattern.compile("\\d+").matcher(block(json, "\"" + key + "\"\\s*:\\s*\\[(.*?)\\]"));
 		while (m.find()) buffers.add(m.group());
 		return buffers.isEmpty() ? "0" : String.join(",", buffers);
 	}
