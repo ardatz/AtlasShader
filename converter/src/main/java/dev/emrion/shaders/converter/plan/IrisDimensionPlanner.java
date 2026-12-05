@@ -163,6 +163,7 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 			List<Manifest.ClearOp> first = new ArrayList<>();
 			for (var t : targets) if (t.kind().equals("image") && t.clear()) first.add(new Manifest.ClearOp(t.name(), "main", null));
 			first.add(new Manifest.ClearOp("depthtex0", "main", null));
+			if (analyses.containsKey("voxy_opaque")) first.add(new Manifest.ClearOp("vxdepth", "main", null));
 			if (shadowRender) first.add(new Manifest.ClearOp("shadowtex0", "main", null));
 			frame.add(clear(first));
 			if (shadowRender) frame.addAll(shadowComputes);
@@ -518,6 +519,9 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 						case "emrRtTlas" -> new Res("acceleration_structure", null, null, "emrion_tlas", null);
 						case "emrRtAtlas" -> new Res("sampled_image", null, null, "block_atlas", null);
 						case "vxBlockAtlas" -> new Res("sampled_image", null, null, "voxy_block_atlas", sampler("nearest", "nearest", "clamp", null)); // pack.VoxyPrograms
+						case "vxDepthTexOpaque", "vxDepthTexTrans" -> analyses.containsKey("voxy_opaque") // translucent LODs: not drawn yet
+								? new Res("sampled_image", "vxdepth", null, null, sampler("nearest", "none", "clamp", null))
+								: resolveSampler(c, a.group(), s.name(), s.glslType(), water);
 						case "emrRtAo" -> new Res("sampled_image", null, null, "emrion_rtao", sampler("nearest", "none", "clamp", null));
 						case "emrRtEntityAtlas" -> new Res("sampled_image", null, null, "emrion_rt_entity_atlas", sampler("nearest", "none", "clamp", null));
 						default -> resolveSampler(c, a.group(), s.name(), s.glslType(), water);
@@ -828,6 +832,7 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 						needsAlt.contains(n), clear, cc, fog, 0));
 			}
 			out.add(depth("depthtex0", true));
+			if (analyses.containsKey("voxy_opaque")) out.add(depth("vxdepth", true)); // the LOD mod's depth (pack.VoxyPrograms)
 			for (String d : List.of("depthtex1", "depthtex2")) if (referencedTargets.contains(d)) out.add(depth(d, false));
 			if (shadowTargets) {
 				int res = (int) num("shadowMapResolution", 1024);

@@ -17,9 +17,11 @@ import java.util.regex.Pattern;
  * {@code voxy_opaque} around it, so it is compiled like any other. Off unless {@code -Demberlight.voxy=true}: nothing draws
  * with the program yet.
  *
- * <p>The vertex interface the LOD renderer has to provide: {@code flat uvec4 vxInter} (x face, y block and sky light as two
- * unorm16, z tint RGBA8, w material id), {@code vec2 vxUv} into {@code sampler2D vxBlockAtlas}. The vertex stage added here
- * is a placeholder.
+ * <p>The vertex interface the LOD renderer has to provide is Voxy's per quad data: location 0 {@code flat uvec4 vxInter}
+ * (x quad flags: bit 0 cutout, 2-3 tint state, 4-6 face, 8-15 quad size - 1, 16-31 model id; y light index; z tint colour;
+ * w material id), location 1 {@code vec2 vxUv}, the position inside the quad in blocks. Quads span several blocks, so the
+ * fragment stage added here tiles Voxy's model atlas ({@code vxBlockAtlas}) itself, as Voxy's own fragment shader does.
+ * The vertex stage added here is a placeholder.
  */
 public final class VoxyPrograms {
 	private VoxyPrograms() {}
@@ -28,13 +30,8 @@ public final class VoxyPrograms {
 
 	private static final String ROOT = "shaders/";
 
-	/** Voxy's LOD projection: the camera's with the LOD near and far planes. */
-	private static final String CAMERA = """
-			uniform mat4 gbufferModelView;
-			uniform mat4 gbufferModelViewInverse;
-			uniform mat4 gbufferPreviousModelView;
-			uniform mat4 gbufferProjection;
-			uniform mat4 gbufferPreviousProjection;
+	/** Voxy's LOD projection: the camera's with the LOD near and far planes (VoxyRenderSystem.getNearPlane). */
+	private static final String PROJECTION = """
 			mat4 vxMakeProj(mat4 p) {
 			    float n = far <= 32.0 ? 8.0 : 16.0;
 			    float f = 48000.0;
@@ -42,6 +39,16 @@ public final class VoxyPrograms {
 			    p[3][2] = -2.0 * f * n / (f - n);
 			    return p;
 			}
+			""";
+
+	/** The camera's matrices, and Voxy's derived from them. */
+	private static final String CAMERA = """
+			uniform mat4 gbufferModelView;
+			uniform mat4 gbufferModelViewInverse;
+			uniform mat4 gbufferPreviousModelView;
+			uniform mat4 gbufferProjection;
+			uniform mat4 gbufferPreviousProjection;
+			""" + PROJECTION + """
 			mat4 vxProj = vxMakeProj(gbufferProjection);
 			mat4 vxProjInv = inverse(vxMakeProj(gbufferProjection));
 			mat4 vxProjPrev = vxMakeProj(gbufferPreviousProjection);
@@ -52,6 +59,34 @@ public final class VoxyPrograms {
 			#define gbufferProjection vxProj
 			#define gbufferProjectionInverse vxProjInv
 			#define gbufferPreviousProjection vxProjPrev
+			""";
+
+	/** Voxy's lod/gl46/quads.frag around the pack's function (opaque and cutout quads). */
+	private static final String MAIN = """
+			void main() {
+			    // the LODs have their own depth and draw into the targets the vanilla geometry just filled: never over it
+			    if (texelFetch(depthtex0, ivec2(gl_FragCoord.xy), 0).r < 1.0) discard;
+			    uint face = (vxInter.x >> 4) & 7u;
+			    uint modelId = vxInter.x >> 16;
+			    vec2 atlasCell = vec2(3.0, 2.0) * 256.0;
+			    vec2 tile;
+			    vec2 inTile = modf(vxUv, tile) / atlasCell;
+			    vec2 texPos = inTile + vec2(modelId & 255u, (modelId >> 8) & 255u) / 256.0 + vec2(face >> 1, face & 1u) / atlasCell;
+			    vec4 colour = textureGrad(vxBlockAtlas, texPos, dFdx(vxUv / atlasCell), dFdy(vxUv / atlasCell));
+			    // merged quads: outside the quad's blocks, and cutouts by the unfiltered texel
+			    vec2 last = vec2((vxInter.x >> 8) & 15u, (vxInter.x >> 12) & 15u);
+			    if (any(notEqual(clamp(tile, vec2(0.0), last), tile))) discard;
+			    vec4 texel = textureLod(vxBlockAtlas, texPos, 0.0);
+			    if ((vxInter.x & 1u) == 1u && texel.a <= 0.1) discard;
+			    colour.a = 1.0;
+			    uint tintState = (vxInter.x >> 2) & 3u;
+			    bool tinted = tintState == 2u || tintState == 1u && abs(texel.r - texel.g) < 0.02 && abs(texel.g - texel.b) < 0.02;
+			    vec4 tint = tinted ? vec4(float((vxInter.z >> 16) & 255u), float((vxInter.z >> 8) & 255u), float(vxInter.z & 255u), 255.0) / 255.0 : vec4(1.0);
+			    // face stays the quad data's, which also drives Voxy's own face shading. Voxy's GL shader derives its side from
+			    // gl_FrontFacing, which depends on the pipeline's winding convention and is not relied on here
+			    vec2 light = clamp(vec2((vxInter.y >> 4) & 15u, vxInter.y & 15u) / 15.0 * (15.0 / 16.0) + 0.5 / 16.0, vec2(8.0 / 256.0), vec2(248.0 / 256.0));
+			    voxy_emitFragment(VoxyFragmentParameters(colour, tile, texPos, face, modelId, light, tint, vxInter.w));
+			}
 			""";
 
 	public static boolean enabled() {
@@ -91,7 +126,34 @@ public final class VoxyPrograms {
 		}
 		if (!added) return pack;
 		put(files, ROOT + "program/voxy_opaque_body.glsl", patched);
+		prepareOtherPrograms(pack, files);
 		return PackSource.of(pack.name(), files);
+	}
+
+	/**
+	 * What Iris does for the whole pack when Voxy is installed: {@code VOXY} defined, Voxy's matrices (here derived from the
+	 * camera's) and depth textures. The pack's own LOD effects (screen space shadows with their history, ambient occlusion)
+	 * are left to it: without them distant terrain was visibly brighter than loaded chunks whenever the sun is low.
+	 */
+	private static void prepareOtherPrograms(PackSource pack, SortedMap<String, byte[]> files) throws IOException {
+		String uniforms = text(pack, ROOT + "lib/uniforms.glsl");
+		String common = text(pack, ROOT + "lib/common.glsl");
+		if (uniforms == null || common == null) return;
+		int a = uniforms.indexOf("#ifdef VOXY\n    uniform int vxRenderDistance;");
+		int b = a < 0 ? -1 : uniforms.indexOf("#endif", a);
+		if (b < 0) return; // another pack layout: its programs stay without LODs
+		put(files, ROOT + "lib/uniforms.glsl", uniforms.substring(0, a) + "#ifdef VOXY\n" + PROJECTION + """
+				const int vxRenderDistance = 512;
+				#define vxProj vxMakeProj(gbufferProjection)
+				#define vxProjInv inverse(vxMakeProj(gbufferProjection))
+				#define vxProjPrev vxMakeProj(gbufferPreviousProjection)
+				#define vxModelView gbufferModelView
+				#define vxModelViewInv gbufferModelViewInverse
+				#define vxModelViewPrev gbufferPreviousModelView
+				uniform sampler2D vxDepthTexOpaque;
+				uniform sampler2D vxDepthTexTrans;
+				""" + uniforms.substring(b));
+		put(files, ROOT + "lib/common.glsl", "#ifndef VOXY\n#define VOXY\n#endif\n" + common);
 	}
 
 	private static String fragment(List<String> defines, String declarations, String drawBuffers) {
@@ -103,14 +165,7 @@ public final class VoxyPrograms {
 		s.append("flat in uvec4 vxInter;\nin vec2 vxUv;\nuniform sampler2D vxBlockAtlas;\n");
 		s.append(declarations);
 		s.append("#include \"/program/voxy_opaque_body.glsl\"\n");
-		s.append("""
-				void main() {
-				    vec4 colour = texture2D(vxBlockAtlas, vxUv);
-				    vec2 light = vec2(float(vxInter.y & 65535u), float(vxInter.y >> 16)) / 65535.0;
-				    vec4 tint = vec4(float(vxInter.z & 255u), float((vxInter.z >> 8) & 255u), float((vxInter.z >> 16) & 255u), 255.0) / 255.0;
-				    voxy_emitFragment(VoxyFragmentParameters(colour, vec2(0.0), vxUv, vxInter.x, 0u, light, tint, vxInter.w));
-				}
-				""");
+		s.append(MAIN);
 		return s.toString();
 	}
 
@@ -138,7 +193,10 @@ public final class VoxyPrograms {
 		Map<String, String> samplers = new LinkedHashMap<>();
 		Matcher entries = Pattern.compile("\"(\\w+)\"\\s*:\\s*\"(\\w+)\"").matcher(block(json, "\"samplers\"\\s*:\\s*\\{(.*?)\\}"));
 		while (entries.find()) samplers.put(entries.group(1), entries.group(2));
+		samplers.put("depthtex0", "sampler2D"); // MAIN: behind vanilla geometry
+		samplers.remove("tex"); // Iris's albedo unit would claim a set 0 binding, which is the LOD mod's
 		samplers.forEach((n, type) -> s.append("uniform ").append(type).append(' ').append(n).append(";\n"));
+		s.append("#define tex vxBlockAtlas\n"); // packs that sample the albedo (material detection) get the LOD atlas
 		return s.toString();
 	}
 
