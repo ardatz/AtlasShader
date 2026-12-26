@@ -84,6 +84,7 @@ public final class StandardMacros {
 		m.put("MAX_COLOR_BUFFERS", "32");
 		m.put("IRIS_HAS_TRANSLUCENCY_SORTING", "");
 		m.put("IRIS_TAG_SUPPORT", "2");
+		if (DhPrograms.enabled()) m.put("DISTANT_HORIZONS", "");
 		for (int i = 0; i < DH_BLOCKS.size(); i++) m.put("DH_BLOCK_" + DH_BLOCKS.get(i), Integer.toString(i));
 		m.put("MC_NORMAL_MAP", "");
 		m.put("MC_SPECULAR_MAP", "");

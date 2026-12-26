@@ -907,6 +907,9 @@ public final class AutoTest {
 					case "pause" -> new net.minecraft.client.gui.screens.PauseScreen(true);
 					case "inventory" -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player);
 					case "chat" -> new net.minecraft.client.gui.screens.ChatScreen("", false);
+					case "sodium" -> net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen.createScreen(null);
+					case "modmenu" -> modMenu();
+					case "modconfig" -> modConfig();
 					case "packs" -> new dev.emrion.shaders.mod.pack.PackScreen(null);
 					case "rt" -> new dev.emrion.shaders.mod.gui.RtOptionsScreen(null);
 					case "upscale" -> new dev.emrion.shaders.mod.gui.UpscaleScreen(null);
@@ -1337,5 +1340,27 @@ public final class AutoTest {
 			return;
 		}
 		server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
+	}
+
+	/** Mod Menu's list, searched down to our entry (reflection: it is not on the class path of every run). */
+	private static net.minecraft.client.gui.screens.Screen modMenu() {
+		try {
+			return (net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.gui.ModsScreen")
+					.getConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance((Object) null);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** The screen Mod Menu opens from the settings button on our entry. */
+	private static net.minecraft.client.gui.screens.Screen modConfig() {
+		try {
+			var screen = (net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.ModMenu")
+					.getMethod("getConfigScreen", String.class, net.minecraft.client.gui.screens.Screen.class).invoke(null, "emberlight", null);
+			EmrionShadersClient.LOG.info("Autotest: Mod Menu config screen for us: {}", screen);
+			return screen;
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 }

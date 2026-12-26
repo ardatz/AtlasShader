@@ -226,9 +226,9 @@ public final class ShaderOptionsScreen extends EmberScreen {
 			refresh(); // a profile or shift-click elsewhere may have moved the value
 			tileFrame(g, this, !session.pending.get(d.name()).equals(d.defaultValue()));
 			tileText(g, font, this, label(d), value(d, session.pending.get(d.name())), null, null, TEXT);
-			int x0 = getX() + 7, x1 = getRight() - 7, y = getBottom() - 4, px = x0 + (int) Math.round(value * (x1 - x0));
-			g.fill(x0, y, x1, y + 1, 0xFF4A2E20);
-			if (active) g.fill(x0, y, px, y + 1, EMBER);
+			int x0 = getX() + 10, x1 = getRight() - 7, y = getBottom() - 4, px = x0 + (int) Math.round(value * (x1 - x0));
+			g.fill(x0, y, x1, y + 1, AtlasStyle.PLUM);
+			if (active) g.fill(x0, y, px, y + 1, GOLD);
 			g.fill(px - 1, y - 1, px + 2, y + 2, active ? GOLD : FAINT);
 		}
 	}

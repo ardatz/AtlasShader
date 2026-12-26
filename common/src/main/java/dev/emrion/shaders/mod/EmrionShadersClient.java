@@ -62,7 +62,7 @@ public final class EmrionShadersClient {
 
 	private static void vulkanNotice(net.minecraft.client.Minecraft mc) {
 		net.minecraft.client.gui.components.toasts.SystemToast.addOrUpdate(mc.gui.toastManager(),
-				net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PACK_LOAD_FAILURE, Component.literal("Emberlight needs Vulkan"),
+				net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PACK_LOAD_FAILURE, Component.literal("AtlasShader needs Vulkan"),
 				Component.literal("Options > Video > Graphics API: Prefer Vulkan, then restart"));
 	}
 
@@ -83,6 +83,7 @@ public final class EmrionShadersClient {
 		KeyMapping photoKey = registerKey.apply(new KeyMapping("key.emberlight.photo", InputConstants.UNKNOWN.getValue(), category));
 		KeyMapping snapshotKey = registerKey.apply(new KeyMapping("key.emberlight.snapshot", InputConstants.KEY_F9, category));
 		Platform.get().onEndClientTick(mc -> {
+			dev.emrion.shaders.mod.dh.DhSupport.tick();
 			while (packKey.consumeClick()) mc.gui.setScreen(new PackScreen(mc.gui.screen())); // on OpenGL it explains how to get Vulkan
 			while (toggleKey.consumeClick()) if (active) {
 				boolean on = PackManager.selected() != null && !PackManager.enabled();

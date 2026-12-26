@@ -25,6 +25,6 @@ public abstract class VideoSettingsScreenMixin extends OptionsSubScreen {
 	private void emrion$packButton(CallbackInfo ci) {
 		if (!EmrionShadersClient.active() || list == null) return;
 		Screen self = this;
-		list.addBig(Button.builder(Component.literal("Shader Packs (Emberlight)..."), b -> Minecraft.getInstance().gui.setScreen(new PackScreen(self))).build());
+		list.addBig(Button.builder(Component.literal("Shader Packs (AtlasShader)..."), b -> Minecraft.getInstance().gui.setScreen(new PackScreen(self))).build());
 	}
 }

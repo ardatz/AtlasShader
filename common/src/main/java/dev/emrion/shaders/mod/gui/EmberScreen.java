@@ -11,6 +11,7 @@ import dev.emrion.shaders.mod.upscale.UpscaleConfig;
 import dev.emrion.shaders.mod.upscale.Xess;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
@@ -31,15 +32,14 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The look of every Emberlight page: a dark bar with a breadcrumb and live state, a centred column of sections made of
- * flat tiles (label left, live value right, optional status line) that scrolls between the header and the footer buttons.
- * Flat fills and 1 px lines only, so it stays pixel-crisp at every GUI scale.
+ * The look of every Emberlight page, in the style of Atlas Menu ({@link AtlasStyle}): a breadcrumb title with live state,
+ * a round panel holding a centred column of sections made of tiles (label left, live value right, optional status line)
+ * that scrolls between the title and the footer buttons.
  */
 public abstract class EmberScreen extends Screen {
-	public static final int GOLD = 0xFFFFC447, EMBER = 0xFFEF7D1F, TEXT = 0xFFF2E6D8, DIM = 0xFFA8988A, FAINT = 0xFF928479,
-			BAD = 0xFFFF7A5C, CHANGED = 0xFFFFC94A;
-	private static final int BAR = 0xF00E0805, SHADE = 0xB8120A06, LINE = 0xFF4A2E20, TILE = 0x90000000, TILE_HOT = 0xC0301608,
-			PRIMARY = 0xFF8A3A10, PRIMARY_HOT = 0xFFB4501A;
+	/** The accents keep their old names: GOLD is Atlas's teal (values), EMBER its orange (pointer, primary action). */
+	public static final int GOLD = AtlasStyle.TEAL, EMBER = AtlasStyle.ORANGE, TEXT = 0xFFEDE8F5, DIM = 0xFFAFA5C6, FAINT = 0xFF7D739A,
+			BAD = 0xFFFF7A5C, CHANGED = 0xFFF7BE7C;
 	protected static final int HEADER = 28, GAP = 4, COL = 200, PAD = 12, ROW = 20, ROW_HINT = 30;
 
 	protected final @Nullable Screen parent;
@@ -68,7 +68,7 @@ public abstract class EmberScreen extends Screen {
 	/** Lines above the footer buttons (centred, wrapped), e.g. the NVIDIA trademark attribution. */
 	protected void footerLines(List<Component> out) {}
 
-	/** Breadcrumb after "Emberlight"; null = only the title. */
+	/** Breadcrumb after "AtlasShader"; null = only the title. */
 	protected String crumb() {
 		return getTitle().getString();
 	}
@@ -88,7 +88,7 @@ public abstract class EmberScreen extends Screen {
 		int n = footer.size(), bw = Math.min(98, (inner - (n - 1) * GAP) / Math.max(1, n));
 		int fx = width / 2 - (n * bw + (n - 1) * GAP) / 2;
 		for (Tile t : footer) {
-			t.setRectangle(bw, 20, fx, height - 26);
+			t.setRectangle(bw, 20, fx, height - 30);
 			fx += bw + GAP;
 			addRenderableWidget(t);
 		}
@@ -106,14 +106,14 @@ public abstract class EmberScreen extends Screen {
 
 	// ---- building ----------------------------------------------------------------------------------------------------
 
-	/** Section heading: a small ember square, the name in gold and a rule to the right edge. */
+	/** Section heading: an orange dot and the name in small capitals. */
 	protected void section(String name) {
 		if (cursor > 8) cursor += 6;
+		boolean turkish = "tr_tr".equals(minecraft.getLanguageManager().getSelected());
+		String shown = AtlasText.t(name).toUpperCase(turkish ? Locale.forLanguageTag("tr") : Locale.ROOT);
 		decos.add(new Deco(cursor, (g, x, y, w) -> {
-			g.fill(x, y + 2, x + 4, y + 6, EMBER);
-			g.text(font, name, x + 8, y, GOLD);
-			int tx = x + 8 + font.width(name) + 6;
-			if (tx < x + w) g.fill(tx, y + 3, x + w, y + 4, LINE);
+			AtlasStyle.fill(g, x + 1, y + 2, 4, 4, 2, EMBER);
+			g.text(font, shown, x + 10, y, 0xFFA79DC0);
 		}));
 		cursor += 14;
 	}
@@ -144,10 +144,10 @@ public abstract class EmberScreen extends Screen {
 
 	/** Wrapped text in the column; the text may change, the space is reserved for its length now. */
 	protected void note(Supplier<Component> text, int color) {
-		int lines = Math.max(1, font.split(text.get(), inner).size());
+		int lines = Math.max(1, font.split(AtlasText.t(text.get()), inner).size());
 		decos.add(new Deco(cursor, (g, x, y, w) -> {
 			int ly = y;
-			for (FormattedCharSequence l : font.split(text.get(), w)) {
+			for (FormattedCharSequence l : font.split(AtlasText.t(text.get()), w)) {
 				g.text(font, l, x, ly, color);
 				ly += 10;
 			}
@@ -160,9 +160,9 @@ public abstract class EmberScreen extends Screen {
 		decos.add(new Deco(cursor, (g, x, y, w) -> {
 			double p = progress.get();
 			if (p < 0) return;
-			g.fill(x, y, x + w, y + 6, 0xFF000000);
-			g.outline(x, y, w, 6, LINE);
-			g.fill(x + 1, y + 1, x + 1 + (int) ((w - 2) * Math.min(1, p)), y + 5, EMBER);
+			AtlasStyle.fill(g, x, y, w, 6, 3, 0xEE0E0C1D);
+			AtlasStyle.fill(g, x + 1, y + 1, (int) ((w - 2) * Math.min(1, p)), 4, 2, GOLD);
+			AtlasStyle.stroke(g, x, y, w, 6, 3, AtlasStyle.PLUM);
 		}));
 		cursor += 10;
 	}
@@ -178,14 +178,14 @@ public abstract class EmberScreen extends Screen {
 	// ---- layout, scrolling, input ------------------------------------------------------------------------------------
 
 	private int footerHeight() {
-		return 32 + footerText().size() * 10;
+		return 36 + footerText().size() * 10;
 	}
 
 	private List<FormattedCharSequence> footerText() {
 		List<Component> lines = new ArrayList<>();
 		footerLines(lines);
 		List<FormattedCharSequence> out = new ArrayList<>();
-		for (Component c : lines) out.addAll(font.split(c, Math.max(50, width - 2 * PAD)));
+		for (Component c : lines) out.addAll(font.split(AtlasText.t(c), Math.max(50, inner)));
 		return out;
 	}
 
@@ -240,42 +240,40 @@ public abstract class EmberScreen extends Screen {
 
 	// ---- drawing -----------------------------------------------------------------------------------------------------
 
-	/** Flat warm shade instead of the blur, so a shader pack's look stays visible behind the page. */
+	/** Atlas's backdrop instead of the blur; in a world a shader pack's look stays visible behind the page. */
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		if (minecraft.level == null) super.extractBackground(g, mouseX, mouseY, partialTick);
-		g.fill(0, 0, width, height, SHADE);
+		AtlasStyle.backdrop(g, width, height, minecraft.level != null);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		layout(); // the footer height (and with it the view) can change from frame to frame
 		scroll = Mth.clamp(scroll, 0, maxScroll());
-		// header
-		g.fill(0, 0, width, HEADER, BAR);
-		g.fill(0, HEADER, width, HEADER + 1, LINE);
-		float p = PackManager.progress;
-		if (p >= 0) g.fill(0, HEADER - 1, (int) (width * Math.min(1, p)), HEADER + 1, EMBER); // conversion progress
+		int top = viewTop(), bottom = viewBottom();
+		int panelX = Math.max(2, left - 12), panelW = Math.min(width - 2 * panelX, inner + 24);
+		AtlasStyle.panel(g, panelX, 4, panelW, height - 8);
 		int tx = left;
-		g.text(font, "Emberlight", tx, 10, GOLD);
-		tx += font.width("Emberlight");
+		AtlasStyle.fill(g, tx, 11, 3, 11, 1, EMBER);
+		tx += 8;
+		g.text(font, "AtlasShader", tx, 13, 0xFFFAF5EE);
+		tx += font.width("AtlasShader");
 		String crumb = crumb();
 		if (crumb != null && !crumb.isEmpty()) {
-			g.text(font, " / ", tx, 10, FAINT);
+			g.text(font, " / ", tx, 13, FAINT);
 			tx += font.width(" / ");
-			String c = font.plainSubstrByWidth(crumb, Math.max(0, left + inner - tx));
-			g.text(font, c, tx, 10, TEXT);
+			String c = font.plainSubstrByWidth(AtlasText.t(crumb), Math.max(0, left + inner - tx));
+			g.text(font, c, tx, 13, TEXT);
 			tx += font.width(c);
 		}
 		float pr = PackManager.progress;
+		if (pr >= 0) g.fill(left, 25, left + (int) (inner * Math.min(1, pr)), 27, EMBER); // conversion progress
 		Component status = pr >= 0 ? Component.literal(PackManager.status + " " + (int) (pr * 100) + "%") : headerStatus();
 		if (status != null && left + inner - tx > 40) {
-			FormattedCharSequence s = fit(font, status, left + inner - tx - 12);
-			g.text(font, s, left + inner - font.width(s), 10, DIM);
+			FormattedCharSequence s = fit(font, AtlasText.t(status), left + inner - tx - 12);
+			g.text(font, s, left + inner - font.width(s), 13, DIM);
 		}
-		// body
-		int top = viewTop(), bottom = viewBottom();
-		g.enableScissor(0, top, width, bottom);
+		g.enableScissor(0, top + 3, width, bottom - 3);
 		for (Deco d : decos) {
 			int y = top + d.y - scroll;
 			if (y < bottom && y + 40 > top) d.drawer.draw(g, left, y, inner);
@@ -285,14 +283,12 @@ public abstract class EmberScreen extends Screen {
 		g.disableScissor();
 		if (maxScroll() > 0) {
 			int track = bottom - top, thumb = Math.max(12, track * track / (track + maxScroll()));
-			int ty = top + (track - thumb) * scroll / maxScroll(), sx = Math.min(width - 3, left + inner + 4);
-			g.fill(sx, top, sx + 2, bottom, 0x40000000);
-			g.fill(sx, ty, sx + 2, ty + thumb, EMBER);
-			if (scroll > 0) g.fill(0, top, width, top + 1, 0x60000000); // content runs on above
+			int sx = Math.min(width - 3, left + inner + 4);
+			AtlasStyle.fill(g, sx, top + 8, 3, track - 16, 1, 0x880B0918);
+			int shown = Math.max(8, (track - 16) * thumb / track);
+			AtlasStyle.fill(g, sx, top + 8 + (track - 16 - shown) * scroll / maxScroll(), 3, shown, 1, GOLD);
 		}
 		// footer
-		g.fill(0, bottom, width, height, BAR);
-		g.fill(0, bottom, width, bottom + 1, LINE);
 		int ly = bottom + 5;
 		for (FormattedCharSequence l : footerText()) {
 			g.centeredText(font, l, width / 2, ly, DIM);
@@ -314,36 +310,33 @@ public abstract class EmberScreen extends Screen {
 		void draw(GuiGraphicsExtractor g, int x, int y, int w);
 	}
 
-	/** Tile background: flat, 1 px border, ember border on hover, gold on keyboard focus, ember stripe when lit. */
-	static void tileFrame(GuiGraphicsExtractor g, AbstractWidget t, boolean lit) {
-		boolean hot = t.active && t.isHovered(), focus = t.active && t.isFocused();
-		int x = t.getX(), y = t.getY(), w = t.getWidth(), h = t.getHeight();
-		g.fill(x, y, x + w, y + h, hot || focus ? TILE_HOT : TILE);
-		g.outline(x, y, w, h, focus ? GOLD : hot ? EMBER : LINE);
-		if (lit) g.fill(x + 1, y + 1, x + 3, y + h - 1, t.active ? EMBER : FAINT);
+	/** Tile background: a card, orange under the pointer or keyboard focus, outlined teal when it is the chosen one. */
+	static void tileFrame(GuiGraphicsExtractor g, AbstractWidget t, boolean chosen) {
+		boolean hot = t.active && (t.isHovered() || t.isFocused());
+		AtlasStyle.card(g, t.getX(), t.getY(), t.getWidth(), t.getHeight(), t.active, hot);
+		if (chosen && t.active && !hot) AtlasStyle.stroke(g, t.getX(), t.getY(), t.getWidth(), t.getHeight(), 5, GOLD);
 	}
 
 	/** Label at the left, value (or switch) at the right, status line below; everything cut to the tile. */
 	static void tileText(GuiGraphicsExtractor g, Font font, AbstractWidget t, Component label, @Nullable Component value, @Nullable Boolean toggle,
 			@Nullable Component hint, int labelColor) {
-		int x = t.getX() + 7, y = t.getY(), w = t.getWidth() - 14, h = t.getHeight();
+		int x = t.getX() + 8, y = t.getY(), w = t.getWidth() - 15, h = t.getHeight();
 		int ty = hint == null ? y + (h - 8) / 2 : y + 6;
 		int right = x + w;
 		if (toggle != null) {
-			int sx = right - 15, sy = ty;
-			g.fill(sx, sy, sx + 15, sy + 8, toggle && t.active ? 0xFF8A3A10 : 0xFF000000);
-			g.outline(sx, sy, 15, 8, toggle && t.active ? EMBER : LINE);
-			int kx = toggle ? sx + 9 : sx + 2;
-			g.fill(kx, sy + 2, kx + 4, sy + 6, !t.active ? FAINT : toggle ? GOLD : DIM);
+			int sx = right - 18, sy = ty - 1;
+			AtlasStyle.fill(g, sx, sy, 18, 10, 5, toggle && t.active ? GOLD : 0xFF2A2442);
+			AtlasStyle.stroke(g, sx, sy, 18, 10, 5, toggle && t.active ? GOLD : 0xFF6B5994);
+			AtlasStyle.fill(g, toggle ? sx + 10 : sx + 2, sy + 2, 6, 6, 3, !t.active ? FAINT : toggle ? 0xFFFAF5EE : DIM);
 			right = sx - 6;
 		} else if (value != null) {
-			FormattedCharSequence v = fit(font, value, Math.max(30, w * 3 / 5));
+			FormattedCharSequence v = fit(font, AtlasText.t(value), Math.max(30, w * 3 / 5));
 			int vw = font.width(v);
 			g.text(font, v, right - vw, ty, t.active ? GOLD : FAINT);
 			right -= vw + 8;
 		}
-		g.text(font, fit(font, label, Math.max(10, right - x)), x, ty, t.active ? labelColor : FAINT);
-		if (hint != null) g.text(font, fit(font, hint, w), x, y + 18, t.active ? DIM : FAINT);
+		g.text(font, fit(font, AtlasText.t(label), Math.max(10, right - x)), x, ty, t.active ? labelColor : FAINT);
+		if (hint != null) g.text(font, fit(font, AtlasText.t(hint), w), x, y + 18, t.active ? DIM : FAINT);
 	}
 
 	// ---- tiles -------------------------------------------------------------------------------------------------------
@@ -375,7 +368,7 @@ public abstract class EmberScreen extends Screen {
 			this.action = action;
 		}
 
-		/** Value shown at the right, in gold. */
+		/** Value shown at the right, in teal. */
 		public Tile value(Supplier<@Nullable Component> v) {
 			value = v;
 			return refresh();
@@ -414,7 +407,7 @@ public abstract class EmberScreen extends Screen {
 		}
 
 		public Tile tooltip(@Nullable String text) {
-			tip = text != null && !text.isBlank() ? text : null;
+			tip = text != null && !text.isBlank() ? AtlasText.t(text) : null;
 			shownHint = null;
 			setTooltip(tip == null ? null : Tooltip.create(Component.literal(tip)));
 			return this;
@@ -424,7 +417,7 @@ public abstract class EmberScreen extends Screen {
 
 		/** A status line cut to the tile also leads the tooltip, so long reasons stay readable. */
 		private void hintTooltip(Font font, @Nullable Component h) {
-			String cut = h != null && font.width(h) > width - 14 ? h.getString() : null;
+			String cut = h != null && font.width(AtlasText.t(h)) > width - 15 ? AtlasText.t(h).getString() : null;
 			if (java.util.Objects.equals(cut, shownHint)) return;
 			shownHint = cut;
 			String text = cut == null ? tip : tip == null ? cut : cut + "\n\n" + tip;
@@ -436,7 +429,7 @@ public abstract class EmberScreen extends Screen {
 			return this;
 		}
 
-		/** Footer style: centred label; primary = filled ember. */
+		/** Footer style: centred label; primary = filled orange. */
 		public Tile button(boolean primary) {
 			this.button = true;
 			this.primary = primary;
@@ -472,15 +465,16 @@ public abstract class EmberScreen extends Screen {
 			if (button) {
 				boolean hot = active && isHoveredOrFocused();
 				int x = getX(), y = getY();
-				if (primary) {
-					g.fill(x, y, x + width, y + height, !active ? 0xFF3A2418 : hot ? PRIMARY_HOT : PRIMARY);
-					g.outline(x, y, width, height, hot ? GOLD : EMBER);
-					if (active && isFocused()) g.outline(x + 1, y + 1, width - 2, height - 2, GOLD); // keyboard focus: double gold rim
-				} else tileFrame(g, this, false);
-				g.centeredText(font, fit(font, label.get(), width - 6), x + width / 2, y + (height - 8) / 2, active ? TEXT : FAINT);
+				if (primary && active) {
+					AtlasStyle.fill(g, x, y, width, height, 5, hot ? 0xFF6FE0D2 : 0xFF49D0C0);
+					if (isFocused()) AtlasStyle.stroke(g, x + 1, y + 1, width - 2, height - 2, 4, TEXT); // keyboard focus
+				} else AtlasStyle.card(g, x, y, width, height, active, hot);
+				FormattedCharSequence text = fit(font, AtlasText.t(label.get()), width - 6);
+				g.text(font, text, x + (width - font.width(text)) / 2, y + (height - 8) / 2,
+						!active ? FAINT : primary ? 0xFF0E0D1B : TEXT, !primary);
 				return;
 			}
-			tileFrame(g, this, lit.getAsBoolean());
+			tileFrame(g, this, toggle == null && value.get() == null && lit.getAsBoolean());
 			Component h = hint.get();
 			hintTooltip(font, h);
 			tileText(g, font, this, label.get(), value.get(), toggle == null ? null : toggle.getAsBoolean(), h, labelColor.get());
@@ -521,7 +515,7 @@ public abstract class EmberScreen extends Screen {
 	private static @Nullable String rtHint() {
 		PackManager.RtSupport rt = PackManager.rtSupport();
 		return rt == null ? null : rt.nativePack() ? "This pack does its own ray tracing. Opens the pack's options, where its ray tracing settings are."
-				: rt.effects().isEmpty() ? "Emberlight can add ray tracing only to packs with an RT patch table (Complementary, or packs that ship one)." : null;
+				: rt.effects().isEmpty() ? "AtlasShader can add ray tracing only to packs with an RT patch table (Complementary, or packs that ship one)." : null;
 	}
 
 	static @Nullable Component warning(@Nullable String text) {

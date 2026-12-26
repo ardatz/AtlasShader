@@ -344,6 +344,58 @@ public final class FrameExecutor {
 				depth.attach, depth.image, depth.vkFormat, width, height, vanilla.sampled);
 	}
 
+	/** The pack's {@code dh_terrain} or {@code dh_water} program and where it draws (dh.DhRenderer); views are in GENERAL. */
+	public record DhPass(dev.emrion.shaders.mod.vk.VulkanContext ctx, byte[] vertexSpirv, byte[] fragmentSpirv, long set1Layout,
+			java.util.List<String> set0, long set1, int[] dynamicOffsets, long[] colorViews, int[] colorFormats, long depthView,
+			int depthFormat, int width, int height, long whiteView, long lightmapView, boolean water) {}
+
+	/**
+	 * Null if the running pack has no such DH program. Render thread, between the opaque and the translucent phase: the
+	 * terrain before the deferred passes, the water after them.
+	 */
+	public @Nullable DhPass dhPass(boolean water) {
+		var program = dim.programs().get(water ? "dh_water" : "dh_terrain");
+		String phase = water ? "translucent" : "opaque";
+		var opaque = dim.frame().stream().filter(c -> c.cmd().equals("geometry") && c.phase().equals(phase)).findFirst().orElse(null);
+		if (aborted || cursor < 0 || program == null || opaque == null) return null;
+		var flip = rt.flipState(opaque.flipState());
+		int count = program.outputs().size();
+		long[] views = new long[count];
+		int[] formats = new int[count];
+		int width = 0, height = 0;
+		for (var out : program.outputs()) {
+			var img = rt.read(out.target(), flip);
+			views[out.location()] = img.attach;
+			formats[out.location()] = img.vkFormat;
+			width = img.width;
+			height = img.height;
+		}
+		var depth = rt.image("dhdepth", "main");
+		if (depth == null) return null;
+		byte[] vertex, fragment;
+		try {
+			vertex = java.nio.file.Files.readAllBytes(pp.dir.resolve(program.stages().vertex().variants().get("dh")));
+			fragment = java.nio.file.Files.readAllBytes(pp.dir.resolve(program.stages().fragment().spv()));
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		int[] offsets = {dynamicOffsets[0], phaseOffset(UniformSystem.Phase.WORLD, GeometryHooks.TERRAIN_SOLID)};
+		var lightmap = (VulkanGpuTextureView) Minecraft.getInstance().gameRenderer.levelLightmap();
+		return new DhPass(rt.ctx, vertex, fragment, pp.setLayout, program.set0().stream().map(s -> s.name()).toList(),
+				rt.sets[opaque.flipState()], offsets, views, formats, depth.attach, depth.vkFormat, width, height, rt.whiteView(),
+				lightmap.vkImageView(), water);
+	}
+
+	/** This frame's gbufferModelView. */
+	public org.joml.Matrix4fc modelView() {
+		return uniforms.gbufferModelView();
+	}
+
+	/** This frame's gbufferProjection. */
+	public org.joml.Matrix4fc projection() {
+		return uniforms.gbufferProjection();
+	}
+
 	public RenderPass beginPhase(Manifest.Command g, GbufferPipelines.Context ctx, UniformSystem.Phase phase, int stage) {
 		Profiler.mark("MC (between our passes)");
 		var flip = rt.flipState(g.flipState());

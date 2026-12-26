@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E244D"/>
+      <stop offset="1" stop-color="#100D20"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#49D0C0"/>
+      <stop offset="1" stop-color="#8CE8D6"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFD9A0"/>
+      <stop offset="1" stop-color="#E39A55"/>
+    </radialGradient>
+    <clipPath id="iris"><circle cx="128" cy="128" r="48"/></clipPath>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="54" fill="url(#bg)" stroke="#6B5994" stroke-width="10"/>
+  <!-- eye: the shader's lens -->
+  <path d="M30 128 Q128 34 226 128 Q128 222 30 128 Z" fill="#151229" stroke="url(#lid)" stroke-width="15" stroke-linejoin="round"/>
+  <!-- iris: the atlas, a sun setting behind mountains -->
+  <circle cx="128" cy="128" r="48" fill="url(#sun)"/>
+  <g clip-path="url(#iris)">
+    <path d="M70 180 L108 124 L126 150 L146 118 L190 180 Z" fill="#4E3F72"/>
+    <path d="M76 190 L128 146 L182 190 Z" fill="#2E244D"/>
+  </g>
+  <!-- star -->
+  <path d="M196 38 Q200 56 218 60 Q200 64 196 82 Q192 64 174 60 Q192 56 196 38 Z" fill="#F7BE7C"/>
+</svg>

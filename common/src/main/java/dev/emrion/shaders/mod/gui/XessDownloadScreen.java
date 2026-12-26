@@ -37,7 +37,7 @@ public final class XessDownloadScreen extends EmberScreen {
 	}
 
 	private Component text() {
-		if (done < 0) return Component.literal("Intel XeSS needs Intel's runtime (libxess.dll). Emberlight downloads Intel's XeSS SDK " + Xess.TAG + " (~" + mb(TOTAL)
+		if (done < 0) return Component.literal("Intel XeSS needs Intel's runtime (libxess.dll). AtlasShader downloads Intel's XeSS SDK " + Xess.TAG + " (~" + mb(TOTAL)
 				+ " MB) from github.com/intel/xess and keeps only the runtime and its licence (Intel Simplified Software License). Minecraft needs one restart afterwards.");
 		if (!finished) return Component.literal("Downloading from github.com/intel/xess: " + mb(done) + " / " + mb(TOTAL) + " MB");
 		if (result == null) return Component.literal("XeSS is installed. Restart Minecraft to use it.").withColor(GOLD);
@@ -63,7 +63,7 @@ public final class XessDownloadScreen extends EmberScreen {
 			}
 			finished = true;
 			minecraft.execute(this::rebuildWidgets);
-		}, "Emberlight XeSS download");
+		}, "AtlasShader XeSS download");
 		t.setDaemon(true);
 		t.start();
 	}

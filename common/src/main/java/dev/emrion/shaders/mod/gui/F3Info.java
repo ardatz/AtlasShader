@@ -47,7 +47,7 @@ public final class F3Info implements DebugScreenEntry {
 	public static List<String> lines() {
 		List<String> out = new ArrayList<>(5);
 		String status = PackManager.status;
-		out.add("Emberlight " + VERSION + ": " + (status.length() > 70 ? status.substring(0, 67) + "..." : status));
+		out.add("AtlasShader " + VERSION + ": " + (status.length() > 70 ? status.substring(0, 67) + "..." : status));
 
 		Manifest.Rt rt = PackManager.installedRt();
 		List<String> fx = rt == null ? List.of() : rt.effects().stream().map(e -> e.split(":", 2)[0]).filter(RT_EFFECTS::contains).distinct().toList();

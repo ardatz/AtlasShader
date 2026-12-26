@@ -46,5 +46,5 @@ side = "CLIENT"
 [[dependencies.emberlight]]
 modId = "sodium"
 type = "required"
-versionRange = "[0.9.4-beta.2,0.9.4-beta.3)"
+versionRange = "[0.9.4,0.9.5)"
 side = "CLIENT"

@@ -13,6 +13,17 @@
     "blocklight": {"COLORED_LIGHTING": "128", "SHADOW_QUALITY": "0"}
   },
   "effects": {
+    "dhshadows": {
+      "requires": ["dh_terrain"],
+      "dimensions": ["world0"],
+      "helpers": "rt/complementary/dh_shadows.glsl",
+      "uniforms": {"shadowModelViewInverse": "mat4"},
+      "patches": [
+        {"function": "void DoLighting(inout vec4,inout vec3,vec3,vec3,float,vec3,vec3,float,vec3,vec2,bool,bool,bool,bool,int,float,float,float) | void DoLighting(inout vec4,inout vec3,vec3,vec3,float,vec3,vec3,float,vec3,vec2,bool,bool,bool,bool,int,float,float,float,inout float,bool,inout float,vec3)",
+         "find": "shadowMult *= skyLightShadowMult;", "body": "rt/complementary/dh_shadow_receiver.glsl",
+         "programs": ["dh_terrain", "dh_water"], "optional": true}
+      ]
+    },
     "shadows": {
       "requires": ["gbuffers_terrain"],
       "options": {"full": "0", "rays": "1", "cone": "30.0", "entities": "0", "entityRays": "16"},
@@ -141,6 +152,8 @@
          "body": "rt/complementary/refl_half_pick.glsl", "programs": ["composite"], "optional": true},
         {"function": "void main()", "find": "reflectOutput.rgb = mix(prevRef.rgb,", "statements": 2,
          "body": "rt/complementary/refl_half_blend.glsl", "programs": ["composite"], "optional": true},
+        {"function": "vec4 getWSR(vec3,vec3,vec3,float,float,float,float,out float,bool)", "after": "vec3 voxelPos = playerToSceneVoxel(playerPos);",
+         "body": "rt/complementary/refl_inside.glsl", "programs": ["composite"]},
         {"function": "void UpdateSceneVoxelMap(int,vec3,vec3)", "body": "rt/complementary/refl_novoxels.glsl", "programs": ["shadow"], "bare": true}
       ]
     },

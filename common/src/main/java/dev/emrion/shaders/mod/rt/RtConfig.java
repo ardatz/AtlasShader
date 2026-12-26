@@ -110,6 +110,7 @@ public final class RtConfig {
 			if (shadows.equals("full")) s.add("shadows:full");
 			if (shadowRays != 1) s.add("shadows:rays=" + shadowRays);
 			if (shadowEntities) s.add("shadows:entities");
+			if (dev.emrion.shaders.mod.dh.DhSupport.available()) s.add("dhshadows"); // the far terrain receives them too
 			if (rtx) s.add("shadows:rtx");
 		}
 		if (reflections) {
@@ -152,7 +153,9 @@ public final class RtConfig {
 		}
 		// terrain depth prepass (packs with the patch, Complementary): RT terrain shades each pixel once instead of every overdrawn
 		// fragment (forest opaque 7.3 -> 3.5 ms; where nothing overlaps pipeline.TerrainPrepass skips it). Off: -Demrion.perf.prepass=false or rt.extra=noprepass
-		boolean prepass = !s.isEmpty() && !"false".equals(System.getProperty("emrion.perf.prepass")) && !extra.contains("noprepass");
+		// Off with Distant Horizons: with the prepass a pale haze covers the seam between vanilla chunks and the LOD terrain.
+		boolean prepass = !s.isEmpty() && !dev.emrion.shaders.mod.dh.DhSupport.available()
+				&& !"false".equals(System.getProperty("emrion.perf.prepass")) && !extra.contains("noprepass");
 		if (prepass) s.add("prepass"); // with no RT effect it would only start the RT scene
 		for (String e : extra.split("\\+")) if (!e.isBlank() && !e.strip().equals("noprepass") && (prepass || !e.strip().startsWith("prepass"))) s.add(e.strip());
 		return s;

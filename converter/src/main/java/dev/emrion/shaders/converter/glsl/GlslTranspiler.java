@@ -542,7 +542,7 @@ public final class GlslTranspiler implements Transpiler {
 				boolean position = s.used("gl_Vertex") || s.used("ftransform") || s.used("vaPosition") || s.used("chunkOffset");
 				boolean transforms = position || s.used("gl_ModelViewMatrix") || s.used("gl_Color") || s.used("gl_TextureMatrix")
 						|| s.used("gl_NormalMatrix") || s.used("modelViewMatrix") || s.used("vaColor") || p.entityColorVarying;
-				if (transforms) set0.add("DynamicTransforms");
+				if (transforms && !p.name.startsWith("dh_")) set0.add("DynamicTransforms");
 				if (List.of("gbuffers_clouds", "gbuffers_textured", "gbuffers_basic").contains(p.name)) set0.addAll(List.of("CloudInfo", "CloudFaces")); // the clouds variant pulls its vertices
 				if (p.entityColorVarying) set0.add("Sampler1");
 			}
@@ -670,12 +670,15 @@ public final class GlslTranspiler implements Transpiler {
 				diagnostics.add(Diagnostic.error(s.src.sourcePath(), 0, "unknown vertex variant " + variant));
 			}
 			this.terrain = "terrain_sodium".equals(variant); // Sodium's chunk meshes, the only terrain variant
+			this.dh = p.name.startsWith("dh_");
 			this.clouds = "clouds".equals(variant);
 			this.fullscreen = !p.geometry;
 			// the depth fix (GL clip z → Vulkan) belongs in the last stage before the rasterizer
 			boolean gs = p.stage(StageType.GEOMETRY) != null, tes = p.stage(StageType.TESS_EVAL) != null;
 			this.lastVertexStage = s.type == StageType.GEOMETRY || s.type == StageType.TESS_EVAL && !gs || s.type == StageType.VERTEX && !gs && !tes;
 		}
+
+		final boolean dh; // a Distant Horizons program, in every stage
 
 		boolean has(String input) { return variantInputs.contains(input); }
 
@@ -685,6 +688,15 @@ public final class GlslTranspiler implements Transpiler {
 					case "Position" -> { return "emr_cloudPos()"; }
 					case "Color" -> { return "emr_cloudCol()"; }
 					case "Normal" -> { return "emr_cloudNormal()"; }
+					default -> {}
+				}
+			}
+			if ("dh".equals(variant)) {
+				switch (canon) {
+					case "Position" -> { return "emr_dhPosition()"; }
+					case "Color" -> { return "emr_dh_Color"; }
+					case "UV2" -> { return "emr_dhLight()"; }
+					case "Normal" -> { return "emr_dhNormal()"; }
 					default -> {}
 				}
 			}
@@ -842,10 +854,18 @@ public final class GlslTranspiler implements Transpiler {
 			return n;
 		}
 
+		/** Distant Horizons' projection: the pack's own dhProjection member. */
+		String dhProjection() {
+			Manifest.UniformMember m = ctx.uniformMembers() == null ? null : ctx.uniformMembers().get("dhProjection");
+			if (m == null || !m.type().equals("mat4")) return "emr_phase.emr_ProjMat";
+			providedUniforms.putIfAbsent("dhProjection", "mat4 dhProjection");
+			return "dhProjection";
+		}
+
 		void geometryTable(boolean vs) {
-			String mvRaw = terrain ? sodiumModelView() : "emr_dt.ModelViewMat";
-			String mv = terrain || p.core ? mvRaw : "(emr_dt.ModelViewMat * emr_translate(emr_dt.ModelOffset))";
-			String proj = "emr_phase.emr_ProjMat";
+			String mvRaw = terrain || dh ? sodiumModelView() : "emr_dt.ModelViewMat";
+			String mv = terrain || dh || p.core ? mvRaw : "(emr_dt.ModelViewMat * emr_translate(emr_dt.ModelOffset))";
+			String proj = dh ? dhProjection() : "emr_phase.emr_ProjMat";
 			repl.put("gl_ModelViewMatrix", mv);
 			repl.put("gl_ProjectionMatrix", proj);
 			repl.put("gl_ModelViewProjectionMatrix", "(" + proj + " * " + mv + ")");
@@ -860,10 +880,12 @@ public final class GlslTranspiler implements Transpiler {
 					"chunkOffset", terrain ? "emr_sodChunkOffset()" : "emr_dt.ModelOffset", "alphaTestRef", "emr_draw.emr_alphaTestRef",
 					"iris_currentAlphaTest", "emr_draw.emr_alphaTestRef");
 			for (var e : core.entrySet()) if (!s.globals.contains(e.getKey()) && !declaredAnywhere(e.getKey())) repl.put(e.getKey(), e.getValue());
+			if (dh) repl.put("textureMatrix", "mat4(1.0)");
 			if (!vs) return;
+			if (dh) repl.put("dhMaterialId", "int(emr_dh_Extra.x)");
 			String pos = has("Position") ? in("Position") : "vec3(0.0)";
 			repl.put("gl_Vertex", "vec4(" + pos + ", 1.0)");
-			if (has("Color")) repl.put("gl_Color", terrain || clouds ? in("Color") : "(" + in("Color") + " * emr_dt.ColorModulator)");
+			if (has("Color")) repl.put("gl_Color", terrain || clouds || dh ? in("Color") : "(" + in("Color") + " * emr_dt.ColorModulator)");
 			else repl.put("gl_Color", terrain ? "vec4(1.0)" : "emr_dt.ColorModulator");
 			repl.put("gl_Normal", has("Normal") ? in("Normal") : "vec3(0.0, 0.0, 1.0)");
 			repl.put("gl_MultiTexCoord0", has("UV0") ? "vec4(" + in("UV0") + ", 0.0, 1.0)" : "vec4(0.5, 0.5, 0.0, 1.0)");
@@ -1240,6 +1262,20 @@ public final class GlslTranspiler implements Transpiler {
 			h.put("emr_sodChunkOffset", HELPER_SOD_CHUNK_OFFSET);
 			h.put("emr_sodPosition", HELPER_SOD_POSITION);
 			h.put("emr_sodUV0", HELPER_SOD_UV0);
+			// Distant Horizons' vertex decoding, after Iris's DHTerrainTransformer (LGPL-3.0)
+			h.put("emr_dhPosition", "vec3 emr_dhPosition() { uint m = (emr_dh_Position.a >> 8u) & 255u;"
+					+ " vec3 o = vec3((m & 1u) != 0u ? 0.01 : 0.0, (m & 4u) != 0u ? 0.01 : 0.0, (m & 16u) != 0u ? 0.01 : 0.0);"
+					+ " o *= vec3((m & 2u) != 0u ? -1.0 : 1.0, (m & 8u) != 0u ? -1.0 : 1.0, (m & 32u) != 0u ? -1.0 : 1.0);"
+					+ " vec3 p = vec3(emr_dh_Position.xyz) + vec3(emr_dh_Offset.xyz) / 256.0;"
+					+ " if ((emr_dh_Offset.w & 1u) != 0u) p -= vec3(greaterThan(emr_dh_Position.xyz, uvec3(32767u))) * 65536.0;"
+					+ " return emr_draw.emr_dhOffset + p + o; }");
+			h.put("emr_dhNormal", "vec3 emr_dhNormal() { if ((emr_dh_Offset.w & 1u) != 0u && ((emr_dh_Position.a >> 8u) & 255u) == 0u) {"
+					+ " vec2 e = vec2(emr_dh_UvNormal.zw) * (2.0 / 255.0) - 1.0; vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));"
+					+ " if (n.z < 0.0) n.xy = (1.0 - abs(e.yx)) * (2.0 * step(vec2(0.0), e) - 1.0); return normalize(n); }"
+					+ " const vec3 f[6] = vec3[](vec3(0, -1, 0), vec3(0, 1, 0), vec3(0, 0, -1), vec3(0, 0, 1), vec3(-1, 0, 0), vec3(1, 0, 0));"
+					+ " return f[min(emr_dh_Extra.y, 5u)]; }");
+			// the two light nibbles on the 0..240 scale gl_TextureMatrix[1] expects
+			h.put("emr_dhLight", "vec2 emr_dhLight() { uint l = emr_dh_Position.a & 255u; return vec2(float(l / 16u), float(l % 16u)) * 16.0; }");
 			// fade-in off (MC option 0 s: Sodium's period inverse is +inf): no per-vertex fetch from Sodium's host-visible time buffer
 			h.put("emr_sodChunkFade", HELPER_SOD_CHUNK_FADE);
 			// clouds variant (MC 26.3 clouds.vsh): 3 bytes per face in CloudFaces (cell x/2, cell z/2, direction + flags); Iris's face colours (alpha 0.8)
@@ -1261,6 +1297,7 @@ public final class GlslTranspiler implements Transpiler {
 
 		String header(String body) {
 			Set<String> ids = idents(body + String.join("\n", prologue) + String.join("\n", epilogue));
+			if (dh && ids.contains("emr_dhPosition")) ids.add("emr_draw");
 			if (s.type == StageType.FRAGMENT && fragData.contains(0) && !alphaTest().isEmpty()) ids.add("emr_draw");
 			Map<String, String> helpers = helpers();
 			List<String> usedHelpers = new ArrayList<>();
@@ -1318,6 +1355,8 @@ public final class GlslTranspiler implements Transpiler {
 					h.append(" layout(offset = ").append(o).append(") vec3 emr_sodRegionOffset; layout(offset = ").append(o + 12)
 							.append(") int emr_sodCurrentTime; layout(offset = ").append(o + 16).append(") uint emr_sodRegionID;");
 				}
+				if (dh && s.type == StageType.VERTEX)
+					h.append(" layout(offset = ").append(VertexLayouts.DH_PUSH_OFFSET).append(") vec3 emr_dhOffset;");
 				h.append(" } emr_draw;\n");
 			}
 			if (ids.contains("emr_dt")) h.append("layout(std140, set = 0, binding = 0) uniform DynamicTransforms { mat4 ModelViewMat; mat4 TextureMat; vec4 ColorModulator; vec3 ModelOffset; } emr_dt;\n");
@@ -1337,8 +1376,15 @@ public final class GlslTranspiler implements Transpiler {
 				for (String[] r : raw)
 					if (ids.contains(r[0])) h.append("layout(location = ").append(r[2]).append(") in ").append(r[1]).append(' ').append(r[0]).append(";\n");
 			}
+			if (dh && s.type == StageType.VERTEX) {
+				String[] types = {"uvec4", "vec4", "uvec4", "uvec4", "uvec4"};
+				for (int i = 0; i < types.length; i++) {
+					String n = VertexLayouts.DH_INPUTS.get(i);
+					if (ids.contains(n)) h.append("layout(location = ").append(i).append(") in ").append(types[i]).append(' ').append(n).append(";\n");
+				}
+			}
 			for (String c : VertexLayouts.INPUT_LOCATIONS) {
-				if (ids.contains(in(c))) h.append("layout(location = ").append(VertexLayouts.location(c)).append(") in ")
+				if (ids.contains(in(c)) && !VertexLayouts.DH_INPUTS.contains(in(c))) h.append("layout(location = ").append(VertexLayouts.location(c)).append(") in ")
 						.append(CANON_TYPE.get(c)).append(' ').append(in(c)).append(";\n");
 			}
 			for (String[] v : List.of(new String[] {"emr_FogFragCoord", "", "float"}, new String[] {"emr_entityColor", "", "vec4"},

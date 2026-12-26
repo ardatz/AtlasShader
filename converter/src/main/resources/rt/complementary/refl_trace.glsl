@@ -23,6 +23,9 @@ for (int emrI = 0; emrI < 4; emrI++) {
 	// a hit the pack keeps gets its alpha back at 1: the pack fades at the voxel volume's edge around the hit, the TLAS has no
 	// such edge. Then the pack's own hit handling (start-point fade, fog, return), lifted from its voxelRayTrace.
 	reflection.a = reflection.a > -0.5 ? 1.0 : reflection.a;
+	// its start-point fade measures the distance to the voxel volume's edge too (a tenth is left outside the volume, so water
+	// seen from a height stayed without its traced reflection): the lifted code gets a volume that has no edge
+	const ivec3 sceneVoxelVolumeSize = ivec3(8192);
 	@packHit
 	emrTMin = emrT + 0.01;
 }

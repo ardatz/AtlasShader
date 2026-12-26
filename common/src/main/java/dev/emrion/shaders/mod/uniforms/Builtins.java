@@ -1,5 +1,6 @@
 package dev.emrion.shaders.mod.uniforms;
 
+import dev.emrion.shaders.mod.dh.DhSupport;
 import dev.emrion.shaders.converter.expr.UniformCatalog;
 import dev.emrion.shaders.format.Manifest;
 import dev.emrion.shaders.mod.upscale.Upscaling;
@@ -584,9 +585,9 @@ final class Builtins {
 		put("gbufferProjection", "mat4", (o, i) -> mat4(o, i, projection));
 		put("gbufferProjectionInverse", "mat4", (o, i) -> mat4(o, i, projectionInv));
 		put("gbufferPreviousProjection", "mat4", (o, i) -> mat4(o, i, prevProjection));
-		put("dhProjection", "mat4", (o, i) -> mat4(o, i, projection));
-		put("dhProjectionInverse", "mat4", (o, i) -> mat4(o, i, projectionInv));
-		put("dhPreviousProjection", "mat4", (o, i) -> mat4(o, i, prevProjection));
+		put("dhProjection", "mat4", (o, i) -> mat4(o, i, DhSupport.projection(projection, new Matrix4f())));
+		put("dhProjectionInverse", "mat4", (o, i) -> mat4(o, i, DhSupport.projection(projection, new Matrix4f()).invert()));
+		put("dhPreviousProjection", "mat4", (o, i) -> mat4(o, i, DhSupport.projection(prevProjection, new Matrix4f())));
 		put("shadowModelView", "mat4", (o, i) -> mat4(o, i, shadowModelView));
 		put("shadowModelViewInverse", "mat4", (o, i) -> mat4(o, i, shadowModelViewInv));
 		put("shadowProjection", "mat4", (o, i) -> mat4(o, i, shadowOrtho));
@@ -597,9 +598,9 @@ final class Builtins {
 		put("iris_ShadowModelViewMatrixInverse", "mat4", (o, i) -> mat4(o, i, shadowModelViewInv));
 		put("iris_ShadowProjectionMatrixInverse", "mat4", (o, i) -> mat4(o, i, shadowOrthoInv));
 		put("iris_LightmapTextureMatrix", "mat4", (o, i) -> mat4(o, i, IrisMath.LIGHTMAP_TEXTURE_MATRIX));
-		f("dhFarPlane", () -> 0.01f);
-		f("dhNearPlane", () -> 0.01f);
-		i("dhRenderDistance", () -> mc.options.getEffectiveRenderDistance());
+		f("dhFarPlane", DhSupport::farPlane);
+		f("dhNearPlane", DhSupport::nearPlane);
+		i("dhRenderDistance", () -> DhSupport.renderDistance(mc.options.getEffectiveRenderDistance()));
 
 		// ID maps (IdMapUniforms)
 		i("heldItemId", () -> heldId);

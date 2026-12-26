@@ -141,7 +141,17 @@ public final class GeometryHooks {
 		opaque.close();
 		e.endPhase();
 		guarded(() -> renderHand("hand_solid", Context.HAND_SOLID, HAND_SOLID));
-		RenderPass pass = openPhase("translucent", Context.WORLD, UniformSystem.Phase.WORLD, ENTITIES);
+		dev.emrion.shaders.mod.dh.DhSupport.renderOpaque(e);
+		RenderPass pass = null;
+		try {
+			var cmd = e.advanceTo("translucent"); // runs the deferred passes
+			if (cmd != null) {
+				dev.emrion.shaders.mod.dh.DhSupport.renderWater(e);
+				pass = e.beginPhase(cmd, Context.WORLD, UniformSystem.Phase.WORLD, ENTITIES);
+			}
+		} catch (Throwable t) { // MC opens its own pass instead
+			PackManager.frameFailed(t);
+		}
 		if (pass == null) { // no translucent phase in the plan: MC's own pass, vanilla pipelines
 			var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
 			pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main (translucent)", main.getColorTextureView(),

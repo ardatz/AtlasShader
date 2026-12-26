@@ -36,7 +36,7 @@ public final class PackScreen extends EmberScreen {
 	protected void build() {
 		if (!vulkan) {
 			section("Vulkan needed");
-			note(() -> Component.literal("Emberlight needs the Vulkan graphics backend. The game is running on OpenGL, so shader packs are off."), TEXT);
+			note(() -> Component.literal("AtlasShader needs the Vulkan graphics backend. The game is running on OpenGL, so shader packs are off."), TEXT);
 			space(4);
 			note(() -> Component.literal("Video Settings > Graphics API: \"Prefer Vulkan\", then restart the game."), 0xFFFFE060);
 			footer(button("Open Video Settings...", () -> minecraft.gui.setScreen(
@@ -48,7 +48,7 @@ public final class PackScreen extends EmberScreen {
 		packs.add(packTile(null));
 		for (String pack : PackManager.packs()) packs.add(packTile(pack));
 		grid(packs, 1);
-		section("Emberlight");
+		section("AtlasShader");
 		grid(pageTiles(), 2);
 		section("Photo mode");
 		boolean world = minecraft.level != null;
@@ -152,7 +152,7 @@ public final class PackScreen extends EmberScreen {
 		if (todo.isEmpty()) return;
 		var cancel = new java.util.concurrent.atomic.AtomicBoolean();
 		installing = cancel;
-		Thread.ofPlatform().daemon().name("Emberlight pack install").start(() -> {
+		Thread.ofPlatform().daemon().name("AtlasShader pack install").start(() -> {
 			for (Path f : todo) {
 				String name = f.getFileName().toString();
 				try {

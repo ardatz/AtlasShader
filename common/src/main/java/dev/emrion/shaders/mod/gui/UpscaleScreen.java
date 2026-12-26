@@ -70,10 +70,10 @@ public final class UpscaleScreen extends EmberScreen {
 			rebuild();
 		}).toggle(() -> rr && rrWhy == null).active(rrWhy == null)
 				.hint(rrWhy != null ? Component.literal("Unavailable: " + rrWhy).withColor(rr ? BAD : FAINT)
-				: rr ? Component.literal(nativePack ? "Replaces the pack's RT denoisers" : "Replaces Emberlight's RT denoisers") : null).tooltip(
+				: rr ? Component.literal(nativePack ? "Replaces the pack's RT denoisers" : "Replaces AtlasShader's RT denoisers") : null).tooltip(
 				"NVIDIA DLSS Ray Reconstruction: one AI model denoises the ray-traced lighting and upscales, instead of DLSS Super "
-						+ "Resolution plus Emberlight's own GI, block-light and AO denoisers (they are switched off while it runs).\n"
-						+ "Native Emberlight packs that support it skip their own denoisers instead.\n"
+						+ "Resolution plus AtlasShader's own GI, block-light and AO denoisers (they are switched off while it runs).\n"
+						+ "Native AtlasShader packs that support it skip their own denoisers instead.\n"
 						+ "Needs DLSS, ray tracing on (built into native packs) and an RTX GPU; turning it on or off reconverts the pack."));
 		section("Quality");
 		row(tile("Preset", (d, s) -> {
@@ -93,7 +93,7 @@ public final class UpscaleScreen extends EmberScreen {
 		}).toggle(() -> hdr && hdrWhy == null).active(hdrWhy == null)
 				.hint(hdrWhy != null ? Component.literal("Unavailable: " + hdrWhy).withColor(hdr ? BAD : FAINT) : null).tooltip(
 				"Sends the picture to an HDR display (HDR10): bright highlights (sun, sky, lights) go above normal white, "
-						+ "the HUD and menus stay at paper white. The shader pack still renders SDR; Emberlight expands it.\n"
+						+ "the HUD and menus stay at paper white. The shader pack still renders SDR; AtlasShader expands it.\n"
 						+ "Needs an HDR display with HDR on in the system (KDE Plasma 6 on Wayland, gamescope with --hdr-enabled).\nOff: exactly the normal path."));
 		row(tile("Peak brightness", (d, s) -> {
 			peak = step(PEAKS, peak, d);

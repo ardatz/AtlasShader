@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Iris program names per group, in execution order (Iris ProgramSet / ProgramId /
- * ShaderPackSourceNames). Distant Horizons programs (dh_*) are not listed: we do not support DH.
+ * ShaderPackSourceNames). Of the Distant Horizons programs only dh_terrain and dh_water are listed, see {@link DhPrograms}.
  */
 public final class ProgramCatalog {
 	private ProgramCatalog() {}
@@ -16,13 +16,21 @@ public final class ProgramCatalog {
 	public record Slot(String name, ProgramGroup group, boolean graphics, boolean computes) {}
 
 	/** Gbuffers and shadow programs in Iris ProgramId order (also the order Iris reads const directives in). */
-	public static final List<String> GBUFFERS = List.of("gbuffers_basic", "gbuffers_line", "gbuffers_textured",
+	public static final List<String> GBUFFERS = withDh(List.of("gbuffers_basic", "gbuffers_line", "gbuffers_textured",
 			"gbuffers_textured_lit", "gbuffers_skybasic", "gbuffers_skytextured", "gbuffers_clouds", "gbuffers_terrain",
 			"gbuffers_terrain_solid", "gbuffers_terrain_cutout", "gbuffers_damagedblock", "gbuffers_block",
 			"gbuffers_block_translucent", "gbuffers_beaconbeam", "gbuffers_item", "gbuffers_entities",
 			"gbuffers_entities_translucent", "gbuffers_lightning", "gbuffers_particles", "gbuffers_particles_translucent",
 			"gbuffers_entities_glowing", "gbuffers_armor_glint", "gbuffers_spidereyes", "gbuffers_hand", "gbuffers_weather",
-			"gbuffers_water", "gbuffers_hand_water", VoxyPrograms.PROGRAM, VoxyPrograms.TRANSLUCENT);
+			"gbuffers_water", "gbuffers_hand_water", VoxyPrograms.PROGRAM, VoxyPrograms.TRANSLUCENT));
+
+	private static List<String> withDh(List<String> programs) {
+		if (!DhPrograms.enabled()) return programs;
+		List<String> all = new ArrayList<>(programs);
+		all.add(DhPrograms.PROGRAM);
+		all.add(DhPrograms.WATER);
+		return List.copyOf(all);
+	}
 
 	public static final List<String> SHADOW = List.of("shadow", "shadow_solid", "shadow_cutout", "shadow_water",
 			"shadow_entities", "shadow_lightning", "shadow_block");

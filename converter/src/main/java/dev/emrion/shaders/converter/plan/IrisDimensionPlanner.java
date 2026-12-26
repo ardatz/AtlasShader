@@ -165,6 +165,7 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 			first.add(new Manifest.ClearOp("depthtex0", "main", null));
 			if (analyses.containsKey("voxy_opaque")) first.add(new Manifest.ClearOp("vxdepth", "main", null));
 			if (analyses.containsKey("voxy_translucent")) first.add(new Manifest.ClearOp("vxdepthtrans", "main", null));
+			if (analyses.containsKey("dh_terrain")) first.add(new Manifest.ClearOp("dhdepth", "main", null));
 			if (shadowRender) first.add(new Manifest.ClearOp("shadowtex0", "main", null));
 			frame.add(clear(first));
 			if (shadowRender) frame.addAll(shadowComputes);
@@ -191,6 +192,8 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 			if (depth2) frame.add(copyDepth("depthtex0", "depthtex2"));
 			frame.add(geometryCmd("hand_solid", afterPrepare));
 			if (depth1) frame.add(copyDepth("depthtex0", "depthtex1"));
+			// the LOD depth without DH's water, which is drawn after the deferred passes
+			if (analyses.containsKey("dh_water")) frame.add(copyDepth("dhdepth", "dhdepth1"));
 			frame.addAll(deferred);
 			frame.add(geometryCmd("translucent", afterDeferred));
 			frame.add(geometryCmd("hand_translucent", afterDeferred));
@@ -524,6 +527,10 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 								? new Res("sampled_image", s.name().equals("vxDepthTexTrans") && analyses.containsKey("voxy_translucent") ? "vxdepthtrans" : "vxdepth",
 										null, null, sampler("nearest", "none", "clamp", null))
 								: resolveSampler(c, a.group(), s.name(), s.glslType(), water);
+						case "dhDepthTex", "dhDepthTex0", "dhDepthTex1" -> analyses.containsKey("dh_terrain")
+								? new Res("sampled_image", s.name().equals("dhDepthTex1") && analyses.containsKey("dh_water") ? "dhdepth1" : "dhdepth",
+										null, null, sampler("nearest", "none", "clamp", null))
+								: resolveSampler(c, a.group(), s.name(), s.glslType(), water);
 						case "emrRtAo" -> new Res("sampled_image", null, null, "emrion_rtao", sampler("nearest", "none", "clamp", null));
 						case "emrRtEntityAtlas" -> new Res("sampled_image", null, null, "emrion_rt_entity_atlas", sampler("nearest", "none", "clamp", null));
 						default -> resolveSampler(c, a.group(), s.name(), s.glslType(), water);
@@ -836,6 +843,8 @@ public final class IrisDimensionPlanner implements DimensionPlanner {
 			out.add(depth("depthtex0", true));
 			if (analyses.containsKey("voxy_opaque")) out.add(depth("vxdepth", true)); // the LOD mod's depth (pack.VoxyPrograms)
 			if (analyses.containsKey("voxy_translucent")) out.add(depth("vxdepthtrans", true)); // with its see-through LODs
+			if (analyses.containsKey("dh_terrain")) out.add(depth("dhdepth", true)); // Distant Horizons' depth
+			if (analyses.containsKey("dh_water")) out.add(depth("dhdepth1", false));
 			for (String d : List.of("depthtex1", "depthtex2")) if (referencedTargets.contains(d)) out.add(depth(d, false));
 			if (shadowTargets) {
 				int res = (int) num("shadowMapResolution", 1024);

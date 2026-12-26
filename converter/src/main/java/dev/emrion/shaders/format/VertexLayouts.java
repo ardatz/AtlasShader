@@ -61,11 +61,18 @@ public final class VertexLayouts {
 			Map.entry("lines", List.of("Position", "Color", "Normal", "LineWidth")),
 			// MC 26.3 clouds: no vertex buffer; Position/Color/Normal are pulled from CloudFaces + CloudInfo by gl_VertexIndex
 			Map.entry("clouds", List.of("Position", "Color", "Normal")),
+			// Distant Horizons' POS_META_COLOR_MATERIAL_NORMAL_TEXTURE_OFFSET format, decoded from DH_INPUTS
+			Map.entry("dh", List.of("Position", "Color", "UV2", "Normal")),
 			Map.entry("fullscreen", List.of())
 	);
 
 	/** Element names of Sodium's compact chunk vertex format, by input location (0-3; never collide with what they replace). */
 	public static final List<String> SODIUM_INPUTS = List.of("a_Position", "a_Color", "a_TexCoord", "a_LightAndData");
+	/** The attributes of Distant Horizons' 24 B terrain vertex, by input location (0-4). */
+	public static final List<String> DH_INPUTS = List.of("emr_dh_Position", "emr_dh_Color", "emr_dh_Extra", "emr_dh_Offset", "emr_dh_UvNormal");
+	/** Push constant offset of the DH buffer's camera relative origin (a vec3), behind EmrionDraw. */
+	public static final int DH_PUSH_OFFSET = 48;
+
 	/** Sodium pushes its 20 B (region offset, time, region id) at offset 0; we move them here, behind EmrionDraw. */
 	public static final int SODIUM_PUSH_OFFSET = 48, SODIUM_PUSH_SIZE = 20;
 

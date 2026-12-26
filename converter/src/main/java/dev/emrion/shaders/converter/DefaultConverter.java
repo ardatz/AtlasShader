@@ -98,6 +98,7 @@ public final class DefaultConverter implements Converter {
 				return NativeCompiler.compile(opened, key, request, environment, compiler, pool, progress, diagnostics);
 			}
 			if (dev.emrion.shaders.converter.pack.VoxyPrograms.enabled()) source = dev.emrion.shaders.converter.pack.VoxyPrograms.apply(opened);
+			if (dev.emrion.shaders.converter.pack.DhPrograms.enabled()) source = dev.emrion.shaders.converter.pack.DhPrograms.apply(source);
 			String packHash = source.contentHash();
 			String key = CacheKey.compute(packHash, request.settings(), environment.mcVersion(), environment.macros(), request.dimensions(), request.rt());
 			if (request.useCache()) {

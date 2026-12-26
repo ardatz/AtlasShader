@@ -10,6 +10,8 @@ dependencies {
 	// Sodium's Fabric and NeoForge builds share these classes; never bundled (Polyform Shield, docs/SODIUM.md)
 	compileOnly "maven.modrinth:sodium:${sodium_version}"
 	compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
+	compileOnly "maven.modrinth:distanthorizons:3.4.1-26.3" // its API (dh/), never bundled
+	compileOnly "maven.modrinth:modmenu:21.0.2" // its API (compat/ModMenuEntry), never bundled
 	compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 	implementation project(':converter')
 }

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * "Emberlight RT" page: our own options, not part of the pack's screen tree. Apply writes only
+ * "AtlasShader RT" page: our own options, not part of the pack's screen tree. Apply writes only
  * config/emberlight.properties and reconverts when the RT request changes (RT off = the exact Iris-equivalent conversion).
  */
 public final class RtOptionsScreen extends EmberScreen {
@@ -47,8 +47,8 @@ public final class RtOptionsScreen extends EmberScreen {
 			section("Ray tracing");
 			note(() -> Component.literal(support.nativePack() ? "Built into the pack" : "Not available for this pack"), support.nativePack() ? GOLD : BAD);
 			note(() -> Component.literal(support.nativePack()
-					? "This pack does its own ray tracing; Emberlight's RT options do not apply to it. Its ray tracing settings are in its Shader Options."
-					: "Emberlight adds ray tracing to Iris packs through RT patch tables. This pack has none, so it runs as it does with Iris. "
+					? "This pack does its own ray tracing; AtlasShader's RT options do not apply to it. Its ray tracing settings are in its Shader Options."
+					: "AtlasShader adds ray tracing to Iris packs through RT patch tables. This pack has none, so it runs as it does with Iris. "
 							+ "Packs with a table: Complementary (bundled), or packs that ship shaders/emberlight/rt.json."), DIM);
 			footer(primary("Done", this::onClose));
 			return;

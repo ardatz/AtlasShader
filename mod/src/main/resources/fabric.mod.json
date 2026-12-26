@@ -2,13 +2,19 @@
   "schemaVersion": 1,
   "id": "emberlight",
   "version": "${version}",
-  "name": "Emberlight",
-  "description": "Runs OptiFine/Iris shaderpacks on Minecraft's Vulkan renderer. Uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation; the bundled DLSS bridge is under LICENSE-DLSS.txt, not the LGPL.",
+  "name": "AtlasShader",
+  "description": "Based on Emberlight. Runs OptiFine/Iris shaderpacks on Minecraft's Vulkan renderer. Uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation; the bundled DLSS bridge is under LICENSE-DLSS.txt, not the LGPL.",
   "license": ["LGPL-3.0-only", "LicenseRef-Emberlight-DLSS"],
   "environment": "client",
   "entrypoints": {
     "client": [
       "dev.emrion.shaders.mod.fabric.EmberlightFabric"
+    ],
+    "sodium:config_api_user": [
+      "dev.emrion.shaders.mod.compat.SodiumConfigPages"
+    ],
+    "modmenu": [
+      "dev.emrion.shaders.mod.compat.ModMenuEntry"
     ],
     "preLaunch": [
       "dev.emrion.shaders.mod.compat.IrisApiShim"
@@ -25,10 +31,10 @@
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
     "fabric-api": "*",
-    "sodium": ">=0.9.4-beta.2"
+    "sodium": ">=0.9.4"
   },
   "breaks": {
-    "sodium": ">0.9.4-beta.2"
+    "sodium": ">0.9.4"
   },
   "icon": "assets/emberlight/icon.png",
   "custom": {
