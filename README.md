@@ -4,6 +4,8 @@
 Distant Horizons support, the Atlas look, Turkish translation, readable sign and name tag text under shader packs).
 The text below is Emberlight's.
 
+**Shader packs: AtlasShader supports Complementary only** (Reimagined and Unbound).
+
 ## Licences
 
 - AtlasShader's code: **LGPL-3.0-only** (`LICENSE`, `COPYING`), like Emberlight.
@@ -183,44 +185,18 @@ Emberlight does not claim the `iris` mod id on purpose: mods that see it also ca
 that check for Iris by mod id (Particle Rain, Litematica) don't see shaders.
 
 **Does it work with Distant Horizons or Voxy?**
-Not yet for Distant Horizons. Voxy is OpenGL-only, so it can't work.
+Distant Horizons is supported. Voxy is not supported.
 
 **Where is the cache? Can I delete it?**
 `emberlight/cache/` in your game folder. Yes; packs are reconverted on the next load.
 
 ## Pack compatibility
 
-Tested in game against Iris 1.11.7 + Sodium 0.9.3 on OpenGL: same world, 8 fixed scenes, animation time and the frame time
-step pinned, each shot taken exactly 300 frames after the scene is ready (6000 after a weather change, so packs' smoothed wetness settles) and compared as the median of 3 shots (both
-renderers), pack defaults except for Complementary Unbound. MAE on 0–255. Mobs and rain move on game ticks, so the
-entities and rain scenes keep some run-to-run noise. ✅ matches Iris, 🟡 works with visible differences, ❌ broken.
-
-| Pack | Status | MAE / SSIM vs Iris | FPS, Iris → Emberlight | Notes |
-|---|---|---|---|---|
-| Complementary Unbound r5.9.3 + Euphoria Patches 1.10.5 | ✅ | 0.22–2.28 / 0.969–0.998 | 75.3 → 132.9 | Reference pack. RT supported |
-| Complementary Reimagined r5.9.3 | ✅ | 0.11–2.63 / 0.890–0.999 | 272 → 428* | RT supported |
-| BSL v10.1.8 | ✅ | 0.11–1.16 / 0.980–0.999 | 162 → 321† (Sodium 336†) | |
-| Solas V3.9 | ✅ | 0.32–2.08 / 0.954–0.996 | 157 → 275* | |
-| Sildur's Vibrant 2.02 Extreme | ✅ | 0.03–1.09 / 0.964–0.999 | 163 → 393* | |
-| Photon v1.4 | ✅ | 0.38–2.93 / 0.878–0.995 | 246 → 332* | Overview 1.4 vs 0.1 Iris run-to-run; other scenes within ~0.6 of Iris's own run-to-run difference |
-| MakeUp UltraFast 9.6 | ✅ | 0.15–2.60 / 0.920–0.993 | 450 → 550† | |
-| Bliss v2.1.2 (Chocapic13 edit) | ✅ | 0.45–2.58 / 0.977–0.996 | 252 → 287† | |
-| Kappa v5.3 | ✅ | 0.17–2.29 / 0.960–0.999 | – | |
-| Lux v1.3 | ✅ | 0.21–2.83 / 0.896–1.000 | – | |
-| RethinkingVoxels r0.1-beta9 | ✅ | 0.17–3.33 / 0.867–0.999 | – | Water texture animation differs between runs |
-| Nostalgia v5.1 | ✅ | 0.07–2.31 / 0.971–1.000 | – | |
-| SuperDuperVanilla 1.3.8 | ✅ | 0.16–3.31 / 0.957–0.999 | – | Rain streaks differ between runs |
-| VanillaPlus v3.3 | ✅ | 0.10–5.45 / 0.780–1.000 | – | Rain streaks change every frame (Iris against itself 5.4); other scenes ≤ 1.75 |
-| AstraLex V93.0 | ✅ | 0.23–2.24 / 0.937–0.999 | – | |
-| Insanity v1.650 | ✅ | 0.03–1.96 / 0.922–1.000 | – | |
-| Shrimple v0.12 | 🟡 | 1.01–11.52 / 0.880–0.984 | – | Overview and water: Iris itself differs by ~8.5 between two runs here, ours by < 1 |
-
-1920×1080, render distance 16, RTX 4070 Ti, vanilla textures. \* Single preliminary runs, to be re-measured. † One 10 s run, 2026-11-14 build.
-Other packs may work but hit unimplemented paths. Details: [docs/BENCHMARK.md](docs/BENCHMARK.md).
+AtlasShader supports **Complementary Reimagined and Complementary Unbound** only. Other shader packs are not supported.
 
 ## Known issues
 
-- Distant Horizons is not supported yet; Voxy can't be (OpenGL only).
+- Distant Horizons is supported. **Voxy is not supported.**
 - Reflections on water have no motion vectors, so they can smear with FSR/DLSS or frame generation while the camera moves.
   The same goes for moving mobs and the hand.
 - 256× resource packs with PBR need a lot of VRAM together with Complementary's voxel data, as with Iris
