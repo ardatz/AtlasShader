@@ -2,7 +2,7 @@
 #ifndef TEMPLATE_LIGHTING
 #define TEMPLATE_LIGHTING 1
 
-uniform float daylight; // custom uniform from emberlight.json
+uniform float daylight; // custom uniform from atlasshader.json
 
 #if defined(EL_DIMENSION_DEFAULT)
 // Radiance of the shadow light: the sun by day, a dim blue moon by night.

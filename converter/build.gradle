@@ -17,16 +17,16 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
-test { useJUnitPlatform(); maxHeapSize = '3g'; jvmArgs '--enable-native-access=ALL-UNNAMED'; systemProperty 'emrion.testpacks', rootProject.file('testpacks').absolutePath; systemProperty 'emberlight.packs', rootProject.file('packs').absolutePath }
-application { mainClass = 'dev.emrion.shaders.converter.cli.ConverterCli' }
+test { useJUnitPlatform(); maxHeapSize = '3g'; jvmArgs '--enable-native-access=ALL-UNNAMED'; systemProperty 'atlasshader.testpacks', rootProject.file('testpacks').absolutePath; systemProperty 'atlasshader.packs', rootProject.file('packs').absolutePath }
+application { mainClass = 'dev.atlasshader.converter.cli.ConverterCli' }
 jar {
-	manifest { attributes 'Main-Class': 'dev.emrion.shaders.converter.cli.ConverterCli' }
+	manifest { attributes 'Main-Class': 'dev.atlasshader.converter.cli.ConverterCli' }
 }
 // Fat jar for `java -jar converter.jar ...`
 tasks.register('fatJar', Jar) {
 	archiveClassifier = 'all'
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	manifest { attributes 'Main-Class': 'dev.emrion.shaders.converter.cli.ConverterCli', 'Enable-Native-Access': 'ALL-UNNAMED' }
+	manifest { attributes 'Main-Class': 'dev.atlasshader.converter.cli.ConverterCli', 'Enable-Native-Access': 'ALL-UNNAMED' }
 	exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class', 'META-INF/versions/*/module-info.class'
 	from sourceSets.main.output
 	from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }

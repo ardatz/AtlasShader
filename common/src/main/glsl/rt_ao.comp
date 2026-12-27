@@ -16,7 +16,7 @@ const float MAX_HISTORY = 32.0;
 const float CUTOUT_NEAR = 0.3;
 const float FAR_DIST = 48.0; // blocks; beyond it half the rays, the 32-frame history absorbs the noise (0 = off)
 
-// EmrionChunkVertex, Sodium's chunk vertex in the mod's extended format (40 B, 2x15-bit UV0 at word 3)
+// AtlasShaderChunkVertex, Sodium's chunk vertex in the mod's extended format (40 B, 2x15-bit UV0 at word 3)
 vec2 uv(Verts v, uint i) {
     uint t = v.d[i * 10u + 3u];
     return vec2(uvec2(t, t >> 16u) & 0x7FFFu) / 32768.0;

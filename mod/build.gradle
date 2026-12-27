@@ -2,7 +2,7 @@
 // autotests). The shared code lives in common/ and is packed into this jar (docs/NEOFORGE.md).
 plugins { id 'net.fabricmc.fabric-loom' version "${loom_version}" }
 
-base { archivesName = 'emberlight-fabric' }
+base { archivesName = 'atlasshader-fabric' }
 
 // Sodium is a required dependency (fabric.mod.json): compiled against, never bundled (Polyform Shield). runClient loads the
 // local Sodium jar from -PirisModsDir (not the runtime classpath, which runIrisReference shares with its own Sodium).
@@ -20,15 +20,15 @@ dependencies {
 	include project(':converter')
 }
 // dev runs: common's classes and resources belong to this mod (assets, natives, the Iris API jar, mixins)
-loom { mods { emberlight { sourceSet sourceSets.main; sourceSet common.sourceSets.main } } }
+loom { mods { atlasshader { sourceSet sourceSets.main; sourceSet common.sourceSets.main } } }
 jar { from common.sourceSets.main.output }
 check.dependsOn ':common:test' // the mod's tests moved to common/; :mod:build keeps running them
 
-// Forward every -Demberlight.* / -Demrion.* (old name) given to Gradle (`./gradlew :mod:runClient -Demberlight.autotest.world=w`)
-// to the game JVM, as emrion.* (the names the code reads; the new name wins), and force the Vulkan backend (the launch arg wins
+// Forward every -Datlasshader.* / -Datlasshader.* (old name) given to Gradle (`./gradlew :mod:runClient -Datlasshader.autotest.world=w`)
+// to the game JVM, as atlasshader.* (the names the code reads; the new name wins), and force the Vulkan backend (the launch arg wins
 // over options.txt and MC's crash guard).
-def emrionProps = providers.systemPropertiesPrefixedBy('emrion.').zip(providers.systemPropertiesPrefixedBy('emberlight.')) { a, b ->
-	a + b.collectEntries { k, v -> ['emrion.' + k.substring('emberlight.'.length()), v] }
+def atlasshaderProps = providers.systemPropertiesPrefixedBy('atlasshader.').zip(providers.systemPropertiesPrefixedBy('atlasshader.')) { a, b ->
+	a + b.collectEntries { k, v -> ['atlasshader.' + k.substring('atlasshader.'.length()), v] }
 }
 
 // Iris reference run (docs/BENCHMARK.md): local Iris + Sodium jars, loaded at runtime from their directory (never
@@ -71,7 +71,7 @@ def writeOptions = { File dir, String backend ->
 // Windows without Developer Mode or admin cannot create symlinks: copy the target instead.
 def linkOrCopy = { java.nio.file.Path link, java.nio.file.Path target ->
 	// only a copy this fallback made (marker) is deleted recursively; anything else keeps the old deleteIfExists behaviour
-	if (java.nio.file.Files.exists(link.resolve('.emberlight-copy'), java.nio.file.LinkOption.NOFOLLOW_LINKS)) project.delete(link.toFile())
+	if (java.nio.file.Files.exists(link.resolve('.atlasshader-copy'), java.nio.file.LinkOption.NOFOLLOW_LINKS)) project.delete(link.toFile())
 	else java.nio.file.Files.deleteIfExists(link)
 	try {
 		java.nio.file.Files.createSymbolicLink(link, target)
@@ -79,7 +79,7 @@ def linkOrCopy = { java.nio.file.Path link, java.nio.file.Path target ->
 		logger.warn("Cannot symlink ${link} (${e}), copying ${target} instead")
 		if (java.nio.file.Files.isDirectory(target)) {
 			project.copy { from target.toFile(); into link.toFile() }
-			java.nio.file.Files.createFile(link.resolve('.emberlight-copy'))
+			java.nio.file.Files.createFile(link.resolve('.atlasshader-copy'))
 		}
 		else java.nio.file.Files.copy(target, link)
 	}
@@ -94,11 +94,11 @@ def linkPack = { File dir ->
 	if (packSettings != null) java.nio.file.Files.copy(packSettings.toPath(), txt, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
 	else java.nio.file.Files.deleteIfExists(txt) // a settings file a previous run (or Iris) left behind
 }
-// -Demrion.autotest.resourcepacks=/abs/a.zip;/abs/b.zip: symlink them into <runDir>/resourcepacks (never committed) and
+// -Datlasshader.autotest.resourcepacks=/abs/a.zip;/abs/b.zip: symlink them into <runDir>/resourcepacks (never committed) and
 // enable exactly them in options.txt; an empty value enables none. (Listing a compatible pack as incompatible would
 // make MC skip it.) Both runClient and runIrisReference, so the reference sees the same resource packs.
 def linkResourcePacks = { File runDir ->
-	def packs = emrionProps.get()['emrion.autotest.resourcepacks']
+	def packs = atlasshaderProps.get()['atlasshader.autotest.resourcepacks']
 	if (packs == null) return
 	def optionsFile = new File(runDir, 'options.txt')
 	def dir = new File(runDir, 'resourcepacks')
@@ -116,9 +116,9 @@ def linkResourcePacks = { File runDir ->
 	def lines = optionsFile.readLines().findAll { !it.startsWith('resourcePacks:') && !it.startsWith('incompatibleResourcePacks:') }
 	optionsFile.text = (lines + ["resourcePacks:$list", "incompatibleResourcePacks:[]"]).join('\n') + '\n'
 }
-// -Demrion.autotest.scenes is resolved against mod/ (the game runs in its run dir).
-def forwardEmrionProps = { JavaExec task, Map<String, String> defaults ->
-	(defaults + emrionProps.get()).each { k, v -> task.jvmArgs "-D${k}=${k == 'emrion.autotest.scenes' ? file(v).absolutePath : v}" }
+// -Datlasshader.autotest.scenes is resolved against mod/ (the game runs in its run dir).
+def forwardAtlasShaderProps = { JavaExec task, Map<String, String> defaults ->
+	(defaults + atlasshaderProps.get()).each { k, v -> task.jvmArgs "-D${k}=${k == 'atlasshader.autotest.scenes' ? file(v).absolutePath : v}" }
 }
 
 loom {
@@ -142,7 +142,7 @@ tasks.named('runClient') {
 		if (sodiumJars.files.size() != 1) throw new GradleException("Expected one Sodium jar in ${irisModsDir} (-PirisModsDir), found ${sodiumJars.files*.name}")
 		if (bbeProp != null && (bbeJars.files.size() != 1 || !bbeJars.singleFile.isFile())) throw new GradleException("Expected one BBE jar for -Pbbe, found ${bbeJars.files*.name}")
 		if (compare) {
-			def world = emrionProps.get()['emrion.autotest.world']
+			def world = atlasshaderProps.get()['atlasshader.autotest.world']
 			if (world != null) {
 				if (!new File(sceneWorld, 'level.dat').isFile()) throw new GradleException("Comparison world ${sceneWorld} missing: run runIrisReference first or pass -PsceneWorld=<dir>")
 				def dst = file("run/saves/${world}")
@@ -163,13 +163,13 @@ tasks.named('runClient') {
 		// -Pserver=127.0.0.1:25570: the autotest joins a local test server (docs/BENCHMARK.md) as an op'd offline player
 		// (-PtestUsername, default EmbTest), as does a snapshot replay (it may pick that server itself)
 		def server = findProperty('server')
-		if (server) jvmArgs "-Demrion.autotest.server=${server}"
-		if (server || (emrionProps.get()['emrion.autotest.script'] ?: '').contains('snapshot ')) args '--username', findProperty('testUsername') ?: 'EmbTest'
+		if (server) jvmArgs "-Datlasshader.autotest.server=${server}"
+		if (server || (atlasshaderProps.get()['atlasshader.autotest.script'] ?: '').contains('snapshot ')) args '--username', findProperty('testUsername') ?: 'EmbTest'
 		if (findProperty('renderDebugLabels')) args '--renderDebugLabels' // names MC's Vulkan objects (validation-layer leak reports)
 		// one shared VkPipelineCache for all run dirs (-PpipelineCacheDir= : the run dir's own)
-		def cacheDir = findProperty('pipelineCacheDir') ?: "${System.getProperty('user.home')}/.cache/emberlight-dev"
-		def defaults = cacheDir ? ['emrion.pipelineCacheDir': cacheDir.toString()] : [:]
-		forwardEmrionProps(it, defaults + (compare ? ['emrion.pack': packName, 'emrion.autotest.tag': 'emrion'] : [:]))
+		def cacheDir = findProperty('pipelineCacheDir') ?: "${System.getProperty('user.home')}/.cache/atlasshader-dev"
+		def defaults = cacheDir ? ['atlasshader.pipelineCacheDir': cacheDir.toString()] : [:]
+		forwardAtlasShaderProps(it, defaults + (compare ? ['atlasshader.pack': packName, 'atlasshader.autotest.tag': 'atlasshader'] : [:]))
 		// Also persist the in-game setting so the options screen shows Vulkan in dev.
 		if (!optionsFile.exists()) {
 			optionsFile.parentFile.mkdirs()
@@ -196,7 +196,7 @@ tasks.named('runIrisReference') {
 		linkResourcePacks(runDir)
 		new File(runDir, 'config').mkdirs()
 		// our Sodium version pin would refuse the user's Iris + Sodium pair
-		new File(runDir, 'config/fabric_loader_dependencies.json').text = '{"version": 1, "overrides": {"emberlight": {"-depends": {"sodium": "IGNORED"}, "-breaks": {"sodium": "IGNORED"}}}}\n'
+		new File(runDir, 'config/fabric_loader_dependencies.json').text = '{"version": 1, "overrides": {"atlasshader": {"-depends": {"sodium": "IGNORED"}, "-breaks": {"sodium": "IGNORED"}}}}\n'
 		new File(runDir, 'config/iris.properties').text = """shaderPack=${packName}
 enableShaders=true
 maxShadowRenderDistance=24
@@ -206,16 +206,16 @@ disableUpdateMessage=true
 """
 		def sodium = new File(userConfig, 'sodium-options.json')
 		if (sodium.isFile()) java.nio.file.Files.copy(sodium.toPath(), new File(runDir, 'config/sodium-options.json').toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-		forwardEmrionProps(it, ['emrion.autotest.tag': 'iris'])
+		forwardAtlasShaderProps(it, ['atlasshader.autotest.tag': 'iris'])
 	}
 }
 
-// Side-by-side + MAE/SSIM per scene: run-iris/screenshots/iris-*.png vs run/screenshots/emrion-*.png -> run-compare/.
+// Side-by-side + MAE/SSIM per scene: run-iris/screenshots/iris-*.png vs run/screenshots/atlasshader-*.png -> run-compare/.
 tasks.register('compareScenes', Exec) {
 	group = 'verification'
 	description = 'Compares the Iris reference screenshots with ours (docs/BENCHMARK.md).'
 	commandLine 'python3', '-I', file('tools/compare_scenes.py').absolutePath, file(findProperty('irisShots') ?: 'run-iris/screenshots').absolutePath,
-			file(findProperty('emrionShots') ?: 'run/screenshots').absolutePath, file('run-compare').absolutePath
+			file(findProperty('atlasshaderShots') ?: 'run/screenshots').absolutePath, file('run-compare').absolutePath
 }
 
 processResources {

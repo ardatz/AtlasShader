@@ -107,7 +107,7 @@ bool emrRtRfPath(vec3 d, vec3 nf, vec3 n, bool water, inout vec3 o, out vec3 r, 
 	return true;
 }
 
-// UV2 (block, sky) / 240 of vertex i; entities (EMRION_ENTITY) hold UV1 (overlay) at word 6 and UV2 at 7. Not emrRtLight(): the
+// UV2 (block, sky) / 240 of vertex i; entities (ATLASSHADER_ENTITY) hold UV1 (overlay) at word 6 and UV2 at 7. Not emrRtLight(): the
 // RTX block-light helper's light buffer hides that name.
 vec2 emrRtRfLight(int ci, EmrRtVerts v, uint i) {
 	uint l = emrRtSection[ci].z >= 8u ? v.p.d[i * 14u + 7u] : emrRtWord(v, i, 6u, 4u);

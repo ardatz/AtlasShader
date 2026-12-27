@@ -2,7 +2,7 @@
 """RT-1 geometry check (docs/RAYTRACING.md): raster shot | traced debug-view shot | raster with the traced edges in red.
 
 usage: python3 -I rt_overlay.py <raster-dir> <traced-dir> <out-dir>
-Pairs <scene>.png by name (emrion-<scene>.png in both). Traced edges = pixels whose face-normal colour differs from the
+Pairs <scene>.png by name (atlasshader-<scene>.png in both). Traced edges = pixels whose face-normal colour differs from the
 right or lower neighbour, so every block edge of the traced image lands on the raster image where its block is.
 """
 import sys

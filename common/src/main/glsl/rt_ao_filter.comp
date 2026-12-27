@@ -1,5 +1,5 @@
 #version 460
-// RT AO, pass 2: edge-aware spatial filter of the accumulated AO into emrion_rtao. Neighbours count only if they lie on
+// RT AO, pass 2: edge-aware spatial filter of the accumulated AO into atlasshader_rtao. Neighbours count only if they lie on
 // the centre pixel's surface plane (no halos at depth edges); young history (disocclusion) gets a wider kernel.
 #extension GL_GOOGLE_include_directive : require
 #include "rt_ao_common.glsl"

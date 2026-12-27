@@ -1,4 +1,4 @@
-pack.name=Emberlight-Vorlage
+pack.name=AtlasShader-Vorlage
 option.RT_SHADOWS=Raytracing-Schatten
 option.SHADOW_RAYS=Schattenstrahlen pro Pixel
 option.SHADOW_SOFTNESS=Schattenweichheit

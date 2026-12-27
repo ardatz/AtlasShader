@@ -2,7 +2,7 @@
 // NeoForge's patched Minecraft, so a NeoForge API or access difference fails the build instead of the game (docs/NEOFORGE.md).
 plugins { id 'net.neoforged.moddev' version "${moddev_version}" }
 
-base { archivesName = 'emberlight-neoforge' }
+base { archivesName = 'atlasshader-neoforge' }
 
 repositories { exclusiveContent { forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }; filter { includeGroup 'maven.modrinth' } } }
 
@@ -18,7 +18,7 @@ neoForge {
 			programArguments.addAll('--graphicsBackend', providers.gradleProperty('graphicsBackend').orElse('vulkan').get())
 		}
 	}
-	mods { emberlight { sourceSet sourceSets.main } }
+	mods { atlasshader { sourceSet sourceSets.main } }
 }
 
 dependencies {
@@ -30,7 +30,7 @@ dependencies {
 }
 
 processResources {
-	from(common.sourceSets.main.resources) { exclude 'emberlight-irisapi.jar' } // assets, natives, generated SPIR-V, mixin configs; the Iris API shim is Fabric-only
+	from(common.sourceSets.main.resources) { exclude 'atlasshader-irisapi.jar' } // assets, natives, generated SPIR-V, mixin configs; the Iris API shim is Fabric-only
 	from(rootProject.file('mod/native/LICENSE')) { rename { 'LICENSE-DLSS-bridge.txt' } }
 	from rootProject.files('LICENSE', 'COPYING', 'NOTICE')
 	from(common.file('src/main/glsl/fidelityfx/LICENSE.txt')) { rename { 'LICENSE-FidelityFX.txt' } }
@@ -43,7 +43,7 @@ tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.
 java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
 
 // Dev client: -PneoforgeMods=<dir> with exactly one sodium-neoforge-*.jar (plus bbe-neoforge-*.jar with -Pbbe) is copied
-// into run/mods; -Pserver=<host:port> joins a test server; every -Demberlight.* / -Demrion.* goes to the game as emrion.*.
+// into run/mods; -Pserver=<host:port> joins a test server; every -Datlasshader.* / -Datlasshader.* goes to the game as atlasshader.*.
 def neoMods = file(findProperty('neoforgeMods') ?: 'run-mods') // untracked, like mod/'s run-iris/mods
 tasks.named('runClient') {
 	def server = findProperty('server')
@@ -56,12 +56,12 @@ tasks.named('runClient') {
 		if (neoMods.canonicalFile == modsDir.canonicalFile) throw new GradleException('-PneoforgeMods must not be run/mods (its jars are replaced there)')
 		project.delete(fileTree(modsDir) { include 'sodium-neoforge-*.jar', 'bbe-neoforge-*.jar' })
 		project.copy { from jars; into modsDir }
-		def props = [:] + System.properties.findAll { k, v -> k.startsWith('emrion.') } +
-				System.properties.findAll { k, v -> k.startsWith('emberlight.') }.collectEntries { k, v -> ['emrion.' + k.substring('emberlight.'.length()), v] }
+		def props = [:] + System.properties.findAll { k, v -> k.startsWith('atlasshader.') } +
+				System.properties.findAll { k, v -> k.startsWith('atlasshader.') }.collectEntries { k, v -> ['atlasshader.' + k.substring('atlasshader.'.length()), v] }
 		// scene lists live in mod/ (shared with the Fabric runs)
-		props.each { k, v -> jvmArgs "-D${k}=${k == 'emrion.autotest.scenes' ? project(':mod').file(v).absolutePath : v}" }
+		props.each { k, v -> jvmArgs "-D${k}=${k == 'atlasshader.autotest.scenes' ? project(':mod').file(v).absolutePath : v}" }
 		if (server) {
-			jvmArgs "-Demrion.autotest.server=${server}"
+			jvmArgs "-Datlasshader.autotest.server=${server}"
 			args '--username', findProperty('testUsername') ?: 'EmbTest'
 		}
 	}

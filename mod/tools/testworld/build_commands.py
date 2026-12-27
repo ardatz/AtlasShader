@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Console commands that build the Emberlight test world (seed 2026, normal terrain) on a fresh server.
+"""Console commands that build the AtlasShader test world (seed 2026, normal terrain) on a fresh server.
 
 usage: build_commands.py > build.txt   (build.sh feeds it to the server console; '#wait N' lines are pauses)
-       build_commands.py --datapack WORLD_DIR   writes the teleport functions (/function emberlight:<spot>) and README.txt
+       build_commands.py --datapack WORLD_DIR   writes the teleport functions (/function atlasshader:<spot>) and README.txt
 The pad is next to the river at 468 64 468; the torch hall and the shaft sit where the harness scenes have them.
 The torch hall is built from torch_hall.schem (a Sponge v3 schematic you supply next to this script, not in the repo);
 without it the hall is skipped.
@@ -95,7 +95,7 @@ def sign(x, y, z, lines, rot=0):
 
 
 def mob(kind, x, y, z, extra=''):
-    return 'summon minecraft:%s %s %s %s {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["emrion"]%s}' % (kind, x, y, z, extra)
+    return 'summon minecraft:%s %s %s %s {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["atlasshader"]%s}' % (kind, x, y, z, extra)
 
 
 def ench(item, e, lvl):
@@ -131,8 +131,8 @@ def commands():
           'fill 535 65 530 537 66 530 minecraft:orange_stained_glass',
           mob('squid', 550.5, 61.5, 528.5), mob('squid', 562.5, 62, 530.5), mob('glow_squid', 545.5, 61, 531.5),
           mob('cod', 545.5, 62.5, 520.5), mob('cod', 548.5, 63, 524.5), mob('cod', 553.5, 62, 526.5),
-          'summon minecraft:oak_boat 568.5 64.6 509.5 {Tags:["emrion"]}', 'summon minecraft:oak_boat 580.5 65 515.5 {Tags:["emrion"]}',
-          'summon minecraft:birch_chest_boat 583.5 65 519.5 {Tags:["emrion"],Rotation:[45f,0f]}']
+          'summon minecraft:oak_boat 568.5 64.6 509.5 {Tags:["atlasshader"]}', 'summon minecraft:oak_boat 580.5 65 515.5 {Tags:["atlasshader"]}',
+          'summon minecraft:birch_chest_boat 583.5 65 519.5 {Tags:["atlasshader"],Rotation:[45f,0f]}']
     # redstone clock (two observers) driving a crafter, a lamp, torches
     c += ['fill 596 65 507 602 67 507 minecraft:stone_bricks', 'setblock 598 65 510 minecraft:crafter',
           'setblock 601 65 510 minecraft:redstone_lamp', 'setblock 599 65 510 minecraft:observer[facing=east]',
@@ -141,7 +141,7 @@ def commands():
           'setblock 601 66 508 minecraft:wall_torch[facing=south]']
     # armour stand behind a wall
     c += ['fill 615 65 512 625 68 512 minecraft:stone_bricks',
-          'summon minecraft:armor_stand 620.5 65 508.5 {Tags:["emrion"],Rotation:[180f,0f],ShowArms:1b,equipment:{head:%s,chest:%s,legs:%s,feet:%s,mainhand:%s}}'
+          'summon minecraft:armor_stand 620.5 65 508.5 {Tags:["atlasshader"],Rotation:[180f,0f],ShowArms:1b,equipment:{head:%s,chest:%s,legs:%s,feet:%s,mainhand:%s}}'
           % (ench('diamond_helmet', 'protection', 4), ench('diamond_chestplate', 'protection', 4), ench('netherite_leggings', 'protection', 4),
              ench('golden_boots', 'feather_falling', 4), ench('diamond_sword', 'sharpness', 5))]
     # lava pit
@@ -162,34 +162,34 @@ def commands():
                           'setblock -9 59 3 minecraft:soul_lantern', 'fill 2 59 11 6 59 11 minecraft:magma_block', 'setblock 0 61 11 minecraft:crying_obsidian']]
     c += ['execute in %s run fill 98 48 -2 102 48 2 minecraft:obsidian' % END, 'execute in %s run fill 98 49 -2 102 52 2 minecraft:air' % END]
     # signs (text faces south, towards the camera spots)
-    c += [sign(512, 65, 521, ['Overhang', 'white/red concrete', '/function', 'emberlight:overhang']),
-          sign(552, 65, 537, ['Riverbed', 'gold block 5 deep', '/function', 'emberlight:river']),
-          sign(599, 65, 517, ['Redstone clock', 'crafter + torches', '/function', 'emberlight:clock']),
-          sign(620, 65, 515, ['Armour stand', 'behind the wall', '/function', 'emberlight:armour']),
-          sign(640, 65, 521, ['Lava pit', 'source + flowing', '/function', 'emberlight:lava']),
-          sign(622, 65, 568, ['Nether portal,', 'End portal, gateway', '/function', 'emberlight:portals']),
-          sign(578, 65, 586, ['Emberlight test', 'world: all spots', '/function', 'emberlight:help']),
-          sign(582, 65, 586, ['Torch hall, shaft', 'Nether, End:', '/function emberlight:', 'hall|shaft|nether|end'])]
+    c += [sign(512, 65, 521, ['Overhang', 'white/red concrete', '/function', 'atlasshader:overhang']),
+          sign(552, 65, 537, ['Riverbed', 'gold block 5 deep', '/function', 'atlasshader:river']),
+          sign(599, 65, 517, ['Redstone clock', 'crafter + torches', '/function', 'atlasshader:clock']),
+          sign(620, 65, 515, ['Armour stand', 'behind the wall', '/function', 'atlasshader:armour']),
+          sign(640, 65, 521, ['Lava pit', 'source + flowing', '/function', 'atlasshader:lava']),
+          sign(622, 65, 568, ['Nether portal,', 'End portal, gateway', '/function', 'atlasshader:portals']),
+          sign(578, 65, 586, ['AtlasShader test', 'world: all spots', '/function', 'atlasshader:help']),
+          sign(582, 65, 586, ['Torch hall, shaft', 'Nether, End:', '/function atlasshader:', 'hall|shaft|nether|end'])]
     c += ['setworldspawn 580 65 590', 'forceload remove all', 'execute in %s run forceload remove all' % NE,
           'execute in %s run forceload remove all' % END, 'kill @e[type=item]', 'time set 6000', 'weather clear', 'save-all flush']
     return c
 
 
 def datapack(world):
-    d = os.path.join(world, 'datapacks', 'emberlight_test')
-    os.makedirs(os.path.join(d, 'data', 'emberlight', 'function'), exist_ok=True)
+    d = os.path.join(world, 'datapacks', 'atlasshader_test')
+    os.makedirs(os.path.join(d, 'data', 'atlasshader', 'function'), exist_ok=True)
     with open(os.path.join(d, 'pack.mcmeta'), 'w') as f:
-        f.write('{"pack": {"description": "Emberlight test world teleports", "min_format": 121, "max_format": 121}}\n')
-    readme = ['Emberlight test world (seed 2026, built by mod/tools/testworld/build_commands.py)', '',
-              'Teleports: /function emberlight:<spot>   or the /execute line below', '']
+        f.write('{"pack": {"description": "AtlasShader test world teleports", "min_format": 121, "max_format": 121}}\n')
+    readme = ['AtlasShader test world (seed 2026, built by mod/tools/testworld/build_commands.py)', '',
+              'Teleports: /function atlasshader:<spot>   or the /execute line below', '']
     help_lines = []
     for name, (dim, pos, text) in SPOTS.items():
         tp = 'execute in %s run tp @s %s' % (dim, pos)
-        with open(os.path.join(d, 'data', 'emberlight', 'function', name + '.mcfunction'), 'w') as f:
+        with open(os.path.join(d, 'data', 'atlasshader', 'function', name + '.mcfunction'), 'w') as f:
             f.write(tp + '\n')
         readme += ['%-13s %s' % (name, text), '              /' + tp]
-        help_lines.append('tellraw @s {"text":"/function emberlight:%s  - %s","click_event":{"action":"suggest_command","command":"/function emberlight:%s"}}' % (name, text, name))
-    with open(os.path.join(d, 'data', 'emberlight', 'function', 'help.mcfunction'), 'w') as f:
+        help_lines.append('tellraw @s {"text":"/function atlasshader:%s  - %s","click_event":{"action":"suggest_command","command":"/function atlasshader:%s"}}' % (name, text, name))
+    with open(os.path.join(d, 'data', 'atlasshader', 'function', 'help.mcfunction'), 'w') as f:
         f.write('\n'.join(help_lines) + '\n')
     with open(os.path.join(world, 'README.txt'), 'w') as f:
         f.write('\n'.join(readme) + '\n')

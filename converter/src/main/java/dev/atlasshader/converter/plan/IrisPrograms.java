@@ -1,0 +1,77 @@
+package dev.atlasshader.converter.plan;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SequencedMap;
+
+/** Static Iris tables the planner needs: gbuffers/shadow fallback chains and geometry → vertex layout. */
+public final class IrisPrograms {
+	private IrisPrograms() {}
+
+	/** Legacy colortex aliases, index = buffer. */
+	static final List<String> LEGACY = List.of("gcolor", "gdepth", "gnormal", "composite", "gaux1", "gaux2", "gaux3", "gaux4");
+
+	/** Iris ProgramId → fallback (null = Iris built-in shader). Order = Iris enum order (also the const-collection order). */
+	static final SequencedMap<String, String> FALLBACK = new LinkedHashMap<>();
+
+	/**
+	 * Iris ProgramId → vertex layout variants of the MC geometry drawn with it.
+	 * shortcut: derived by format family, re-check against MC RenderPipelines when a variant draws wrong.
+	 */
+	static final Map<String, List<String>> VARIANTS = new LinkedHashMap<>();
+
+	private static void id(String name, String fallback, String... variants) {
+		FALLBACK.put(name, fallback);
+		VARIANTS.put(name, List.of(variants));
+	}
+
+	static {
+		String ts = "terrain_sodium", e = "entity", pa = "particle", pc = "position_color", pt = "position_tex",
+				ptc = "position_tex_color", po = "position", pctl = "position_color_tex_lightmap", pcl = "position_color_lightmap", li = "lines", bl = "block";
+		id("gbuffers_basic", null, po, pc, pcl, pctl, "clouds");
+		id("gbuffers_line", "gbuffers_basic", li);
+		id("gbuffers_textured", "gbuffers_basic", pt, ptc, "clouds");
+		id("gbuffers_textured_lit", "gbuffers_textured");
+		id("gbuffers_skybasic", "gbuffers_basic", po, pc);
+		id("gbuffers_skytextured", "gbuffers_textured", pt, ptc);
+		id("gbuffers_clouds", "gbuffers_textured", "clouds", pc);
+		id("gbuffers_terrain", "gbuffers_textured_lit");
+		id("gbuffers_terrain_solid", "gbuffers_terrain", ts, bl);
+		id("gbuffers_terrain_cutout", "gbuffers_terrain", ts, bl);
+		id("gbuffers_damagedblock", "gbuffers_terrain", bl);
+		id("gbuffers_block", "gbuffers_terrain", e, po, bl);
+		id("gbuffers_block_translucent", "gbuffers_block", e, pctl);
+		id("gbuffers_beaconbeam", "gbuffers_textured", e, bl);
+		id("gbuffers_item", "gbuffers_textured_lit");
+		id("gbuffers_entities", "gbuffers_textured_lit", e);
+		id("gbuffers_entities_translucent", "gbuffers_entities", e, pctl, pc);
+		id("gbuffers_lightning", "gbuffers_entities", pc);
+		id("gbuffers_particles", "gbuffers_textured_lit", pa);
+		id("gbuffers_particles_translucent", "gbuffers_particles", pa);
+		id("gbuffers_entities_glowing", "gbuffers_entities");
+		id("gbuffers_armor_glint", "gbuffers_textured", e, pt);
+		id("gbuffers_spidereyes", "gbuffers_textured", e);
+		id("gbuffers_hand", "gbuffers_textured_lit", e, pctl);
+		id("gbuffers_weather", "gbuffers_textured_lit", pa);
+		id("gbuffers_water", "gbuffers_terrain", ts);
+		id("gbuffers_hand_water", "gbuffers_hand", e, pctl);
+		// not an Iris id: the LOD mod's geometry (pack.VoxyPrograms); "position" until it has a layout of its own
+		id("voxy_opaque", null, po);
+		id("voxy_translucent", null, po);
+		id("dh_terrain", null, "dh"); // Distant Horizons' own vertex format (pack.DhPrograms)
+		id("dh_water", null, "dh");
+		id("shadow", null, li, pa, po, pcl, pctl);
+		id("shadow_solid", "shadow", ts);
+		id("shadow_cutout", "shadow", ts);
+		id("shadow_water", "shadow", ts, e);
+		id("shadow_entities", "shadow", e, pt);
+		id("shadow_block", "shadow", e, po);
+		id("shadow_lightning", "shadow_entities", pc);
+	}
+
+	static int legacyIndex(String name) { return LEGACY.indexOf(name); }
+
+	/** Vertex layout variants MC draws the geometry of an Iris program slot with (empty: a pure fallback slot). */
+	public static List<String> variants(String slot) { return VARIANTS.getOrDefault(slot, List.of()); }
+}

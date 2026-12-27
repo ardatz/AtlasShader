@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "id": "emberlight",
+  "id": "atlasshader",
   "version": "${version}",
   "name": "AtlasShader",
-  "description": "Based on Emberlight. Runs OptiFine/Iris shaderpacks on Minecraft's Vulkan renderer. Uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation. NVIDIA's DLSS files are downloaded from NVIDIA under NVIDIA's licence.",
+  "description": "Based on AtlasShader. Runs OptiFine/Iris shaderpacks on Minecraft's Vulkan renderer. Uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation. NVIDIA's DLSS files are downloaded from NVIDIA under NVIDIA's licence.",
   "license": ["LGPL-3.0-only", "MIT"],
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.emrion.shaders.mod.fabric.EmberlightFabric"
+      "dev.atlasshader.mod.fabric.AtlasShaderFabric"
     ],
     "sodium:config_api_user": [
-      "dev.emrion.shaders.mod.compat.SodiumConfigPages"
+      "dev.atlasshader.mod.compat.SodiumConfigPages"
     ],
     "modmenu": [
-      "dev.emrion.shaders.mod.compat.ModMenuEntry"
+      "dev.atlasshader.mod.compat.ModMenuEntry"
     ],
     "preLaunch": [
-      "dev.emrion.shaders.mod.compat.IrisApiShim"
+      "dev.atlasshader.mod.compat.IrisApiShim"
     ]
   },
   "mixins": [
-    "emrionshaders.mixins.json",
-    "emrionshaders.iris.mixins.json",
-    "emrionshaders.bbe.mixins.json",
-    "emrionshaders.betterf3.mixins.json",
-    "emrionshaders.sodium.mixins.json"
+    "atlasshader.mixins.json",
+    "atlasshader.iris.mixins.json",
+    "atlasshader.bbe.mixins.json",
+    "atlasshader.betterf3.mixins.json",
+    "atlasshader.sodium.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
@@ -36,7 +36,7 @@
   "breaks": {
     "sodium": ">0.9.4"
   },
-  "icon": "assets/emberlight/icon.png",
+  "icon": "assets/atlasshader/icon.png",
   "custom": {
     "sodium:options": {
       "mixin.features.render.world.sky": false

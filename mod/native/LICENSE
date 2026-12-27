@@ -1,10 +1,10 @@
-The sources in this directory and the DLSS bridge binaries built from them (natives/*/libemrion_ngx.so, emrion_ngx.dll)
+The sources in this directory and the DLSS bridge binaries built from them (natives/*/libatlasshader_ngx.so, atlasshader_ngx.dll)
 are under the MIT licence below, unlike the rest of AtlasShader (LGPL-3.0-only). They contain no NVIDIA code: the bridge
 opens the NGX library of the installed NVIDIA driver at run time.
 
 MIT License
 
-Copyright (c) 2026 the Emberlight contributors
+Copyright (c) 2026 the AtlasShader contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

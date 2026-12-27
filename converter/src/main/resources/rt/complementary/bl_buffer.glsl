@@ -1,4 +1,4 @@
-// RT block-light sources (RtLights, builtin emrion_rt_lights): the one declaration of the buffer for every pass that reads it.
+// RT block-light sources (RtLights, builtin atlasshader_rt_lights): the one declaration of the buffer for every pass that reads it.
 // The capped grid (cells of at most 31 vanilla emitters, camera-relative positions) serves Faithful block light; the full
 // list (every source the pack lights, uncapped cells, grid-relative positions) serves RTX block light, its ReSTIR passes
 // and RTX GI.

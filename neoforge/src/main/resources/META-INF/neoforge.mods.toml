@@ -3,10 +3,10 @@ loaderVersion = "[1,)"
 license = "LGPL-3.0-only AND MIT"
 
 [[mods]]
-modId = "emberlight"
+modId = "atlasshader"
 version = "${version}"
-displayName = "Emberlight"
-iconFile = "assets/emberlight/icon.png"
+displayName = "AtlasShader"
+iconFile = "assets/atlasshader/icon.png"
 description = '''
 Runs OptiFine/Iris shaderpacks on Minecraft's Vulkan renderer. Uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation. NVIDIA's DLSS files are downloaded from NVIDIA under NVIDIA's licence.
 '''
@@ -16,34 +16,34 @@ Runs OptiFine/Iris shaderpacks on Minecraft's Vulkan renderer. Uses NVIDIA DLSS.
 "mixin.features.render.world.sky" = false
 
 [[mixins]]
-config = "emrionshaders.mixins.json"
+config = "atlasshader.mixins.json"
 
 [[mixins]]
-config = "emrionshaders.iris.mixins.json"
+config = "atlasshader.iris.mixins.json"
 
 [[mixins]]
-config = "emrionshaders.bbe.mixins.json"
+config = "atlasshader.bbe.mixins.json"
 
 [[mixins]]
-config = "emrionshaders.betterf3.mixins.json"
+config = "atlasshader.betterf3.mixins.json"
 
 [[mixins]]
-config = "emrionshaders.sodium.mixins.json"
+config = "atlasshader.sodium.mixins.json"
 
-[[dependencies.emberlight]]
+[[dependencies.atlasshader]]
 modId = "neoforge"
 type = "required"
 versionRange = "[26.3.0.0,)"
 side = "CLIENT"
 
-[[dependencies.emberlight]]
+[[dependencies.atlasshader]]
 modId = "minecraft"
 type = "required"
 versionRange = "[26.3,26.4)"
 side = "CLIENT"
 
 # pinned to the Sodium build our compat mixins target (fabric.mod.json: depends >= and breaks >)
-[[dependencies.emberlight]]
+[[dependencies.atlasshader]]
 modId = "sodium"
 type = "required"
 versionRange = "[0.9.4,0.9.5)"

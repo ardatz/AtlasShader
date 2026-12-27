@@ -15,7 +15,7 @@ dependencies {
 	compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 	implementation project(':converter')
 }
-loom { accessWidenerPath = file('emberlight.accesswidener') }
+loom { accessWidenerPath = file('atlasshader.accesswidener') }
 
 // Fails with a readable message instead of Gradle's "A problem occurred starting process 'command 'glslc''".
 class Glslc {
@@ -25,7 +25,7 @@ class Glslc {
 	}
 }
 
-// Test/debug shaders: mod/src/main/glsl/*.{vert,frag,comp} -> assets/emberlight/spv/<name>.spv (glslc on PATH).
+// Test/debug shaders: mod/src/main/glsl/*.{vert,frag,comp} -> assets/atlasshader/spv/<name>.spv (glslc on PATH).
 abstract class CompileGlsl extends DefaultTask {
 	@InputDirectory abstract DirectoryProperty getSource()
 	@OutputDirectory abstract DirectoryProperty getOutput()
@@ -34,7 +34,7 @@ abstract class CompileGlsl extends DefaultTask {
 	@TaskAction
 	void compile() {
 		Glslc.require()
-		def out = output.get().dir('assets/emberlight/spv').asFile
+		def out = output.get().dir('assets/atlasshader/spv').asFile
 		out.deleteDir()
 		out.mkdirs()
 		source.get().asFile.eachFileMatch(~/.*\.(vert|frag|comp)$/) { f ->
@@ -60,7 +60,7 @@ abstract class CompileFsr3 extends DefaultTask {
 	void compile() {
 		def src = source.get().asFile
 		Glslc.require()
-		def out = output.get().dir('assets/emberlight/spv/fsr3').asFile
+		def out = output.get().dir('assets/atlasshader/spv/fsr3').asFile
 		out.deleteDir()
 		out.mkdirs()
 		def defines = ['FFX_GPU=1', 'FFX_GLSL=1', 'FFX_HALF=0', 'FFX_FSR3UPSCALER_OPTION_UPSAMPLE_SAMPLERS_USE_DATA_HALF=0',
@@ -86,7 +86,7 @@ def compileFsr3 = tasks.register('compileFsr3', CompileFsr3) {
 sourceSets.main.resources.srcDir(compileFsr3)
 
 // AMD FSR 3 frame interpolation + optical flow (MIT, same vendored SDK): every pass in one permutation
-// (render-size unjittered motion vectors, forward depth, SDR, no FP16) -> assets/emberlight/spv/fsr3fg/<pass>.spv.
+// (render-size unjittered motion vectors, forward depth, SDR, no FP16) -> assets/atlasshader/spv/fsr3fg/<pass>.spv.
 abstract class CompileFsr3Fg extends DefaultTask {
 	@InputDirectory abstract DirectoryProperty getSource()
 	@OutputDirectory abstract DirectoryProperty getOutput()
@@ -96,7 +96,7 @@ abstract class CompileFsr3Fg extends DefaultTask {
 	void compile() {
 		def src = source.get().asFile
 		Glslc.require()
-		def out = output.get().dir('assets/emberlight/spv/fsr3fg').asFile
+		def out = output.get().dir('assets/atlasshader/spv/fsr3fg').asFile
 		out.deleteDir()
 		out.mkdirs()
 		def defines = ['FFX_GPU=1', 'FFX_GLSL=1', 'FFX_HALF=0', 'FFX_FRAMEINTERPOLATION_OPTION_LOW_RES_MOTION_VECTORS=1',
@@ -136,7 +136,7 @@ test { useJUnitPlatform() }
 // at pre-launch only when Iris is not installed. Not on main's runtime class path, so the dev run behaves as release.
 sourceSets { irisapi { compileClasspath += sourceSets.main.compileClasspath } }
 def irisApiJar = tasks.register('irisApiJar', Jar) {
-	archiveFileName = 'emberlight-irisapi.jar'
+	archiveFileName = 'atlasshader-irisapi.jar'
 	destinationDirectory = layout.buildDirectory.dir('generated/irisapi')
 	from sourceSets.irisapi.output
 	from rootProject.files('LICENSE', 'COPYING')

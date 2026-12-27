@@ -1,4 +1,4 @@
-pack.name=Emberlight Template
+pack.name=AtlasShader Template
 option.EXPOSURE=Exposure
 option.TONEMAP=Tonemapper
 value.TONEMAP.aces=ACES

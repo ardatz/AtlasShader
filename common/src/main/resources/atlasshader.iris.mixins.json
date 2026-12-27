@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.atlasshader.mod.mixin.iris",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["IrisTimerMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

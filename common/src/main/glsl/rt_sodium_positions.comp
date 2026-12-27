@@ -1,5 +1,5 @@
 #version 460
-// RT on the Sodium path (SodiumRt): decodes one section's EmrionChunkVertex positions (Sodium's 3x20-bit encoding, relative to
+// RT on the Sodium path (SodiumRt): decodes one section's AtlasShaderChunkVertex positions (Sodium's 3x20-bit encoding, relative to
 // the section origin, words 0-1 of 10) into floats for its BLAS build. Same decode as the terrain_sodium vertex variant.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference_uvec2 : require

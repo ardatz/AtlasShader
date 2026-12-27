@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "AtlasShader PBR - LabPBR 1.3 normals & specular",
+    "min_format": [97, 0],
+    "max_format": 97
+  }
+}

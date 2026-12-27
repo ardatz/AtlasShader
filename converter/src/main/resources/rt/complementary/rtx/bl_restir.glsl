@@ -87,7 +87,7 @@ bool emrBlPrimary(vec3 o, vec3 d, out float t, out vec3 n, out float lm) {
 	if (dot(n, d) > 0.0) n = -n;
 	vec2 b = rayQueryGetIntersectionBarycentricsEXT(rq, true);
 	vec3 w = vec3(1.0 - b.x - b.y, b.x, b.y);
-	bool entity = emrRtIsEntity(ci); // EMRION_ENTITY: UV1 (overlay) is word 6, UV2 word 7
+	bool entity = emrRtIsEntity(ci); // ATLASSHADER_ENTITY: UV1 (overlay) is word 6, UV2 word 7
 	// cutout plants and leaves (rtx/bl_common.glsl): the pack's foliage ids 10003 to 10031 as a bit set (refraction_water_out.glsl),
 	// plus the glowing plants the pack also gives subsurfaceMode 1: cave vines (10628-10635) and torchflowers (10768-10771). Their
 	// cross quads lie edge-on to a berry in the same column, so one-sided they got no N.L and the next vine blocked every ray;

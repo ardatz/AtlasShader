@@ -33,7 +33,7 @@ layout(push_constant) uniform Push {
 } pc;
 layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer Verts { uint d[]; };
 
-// vertex accessors as in rt_ao.comp: EmrionChunkVertex (10 words)
+// vertex accessors as in rt_ao.comp: AtlasShaderChunkVertex (10 words)
 vec2 uv(Verts v, uint i) {
     uint t = v.d[i * 10u + 3u];
     return vec2(uvec2(t, t >> 16u) & 0x7FFFu) / 32768.0;

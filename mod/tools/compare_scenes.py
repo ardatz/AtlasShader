@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Side-by-side images and difference metrics for iris-<scene>.png vs emrion-<scene>.png (docs/BENCHMARK.md).
+"""Side-by-side images and difference metrics for iris-<scene>.png vs atlasshader-<scene>.png (docs/BENCHMARK.md).
 
-usage: python3 -I compare_scenes.py <iris-dir> <emrion-dir> <out-dir>
-Writes <out-dir>/<scene>.png (Iris | Emrion | |diff| x4) and <out-dir>/report.csv; prints the table.
+usage: python3 -I compare_scenes.py <iris-dir> <atlasshader-dir> <out-dir>
+Writes <out-dir>/<scene>.png (Iris | AtlasShader | |diff| x4) and <out-dir>/report.csv; prints the table.
 MAE is per channel on 0..255; SSIM is the mean SSIM of the luma over 8x8 windows (1 = identical).
-Shots taken with -Demrion.autotest.shots=3 (<scene>-s2.png, <scene>-s3.png next to <scene>.png) are compared as their
+Shots taken with -Datlasshader.autotest.shots=3 (<scene>-s2.png, <scene>-s3.png next to <scene>.png) are compared as their
 per-pixel median, which takes out frame-to-frame noise of temporal effects.
 """
 import sys
@@ -45,18 +45,18 @@ def compare(a, b):
     return {'mae_r': d[..., 0].mean(), 'mae_g': d[..., 1].mean(), 'mae_b': d[..., 2].mean(), 'ssim': ssim(luma(a), luma(b))}
 
 
-def main(iris_dir, emrion_dir, out_dir):
+def main(iris_dir, atlasshader_dir, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for ip in sorted(p for p in iris_dir.glob('iris-*.png') if not p.stem[-3:-1] == '-s'):
         scene = ip.stem[len('iris-'):]
-        ep = emrion_dir / f'emrion-{scene}.png'
+        ep = atlasshader_dir / f'atlasshader-{scene}.png'
         if not ep.exists():
             print(f'{scene}: no {ep.name}, skipped')
             continue
         a, b = load(ip), load(ep)
         if b.shape != a.shape:
-            print(f'{scene}: size {b.shape[1::-1]} != {a.shape[1::-1]}, Emrion image resized for the metric')
+            print(f'{scene}: size {b.shape[1::-1]} != {a.shape[1::-1]}, AtlasShader image resized for the metric')
             b = np.asarray(Image.fromarray(b.astype(np.uint8)).resize(a.shape[1::-1], Image.BILINEAR), np.float64)
         ia, ea = Image.fromarray(a.astype(np.uint8)), Image.fromarray(b.astype(np.uint8))
         m = compare(a, b)

@@ -119,7 +119,7 @@ void computeInterpolatedColor(FfxUInt32x2 iPxPos, out FfxFloat32x3 fInterpolated
         t += 0.5f * (1 - (fDisocclusionFactor.x));
         t -= 0.5f * (1 - (fDisocclusionFactor.y));
         // Say if fDisocclusionFactor.x is 1 and fDisocclusionFactor.y = 0, then t will be 0. fInterpolatedColor will be entirely from fPrevColorGame 
-        // Emberlight: near the screen border the other frame's sample is about to leave the screen; ramp towards the frame
+        // AtlasShader: near the screen border the other frame's sample is about to leave the screen; ramp towards the frame
         // that keeps it over 48 px instead of switching at the border (a hard seam at the leading edge of fast turns).
         {
             const FfxFloat32x2 fPrevUv = fUvInScreenSpace + gameMv.fMotionVector * fUvLetterBoxScale;

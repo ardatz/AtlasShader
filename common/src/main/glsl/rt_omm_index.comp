@@ -1,6 +1,6 @@
 #version 460
 // Opacity micromaps (RtOmm): the micromap index of every triangle of one cutout section layer, before its BLAS build. Reads
-// the vertices like emrion_rt.glsl (Sodium's EmrionChunkVertex: 10 words, UV0 2x15 bit at 3, mc_Entity 5), quads as
+// the vertices like atlasshader_rt.glsl (Sodium's AtlasShaderChunkVertex: 10 words, UV0 2x15 bit at 3, mc_Entity 5), quads as
 // RtQuadIndices (triangles 0,1,2 and 2,3,0).
 // A quad that maps its whole sprite gets the sprite's micromap triangle for its corner order (rt_omm_data.comp); any other
 // quad inside one sprite gets a uniform one when every texel of its UV box is opaque or every one transparent; the rest,

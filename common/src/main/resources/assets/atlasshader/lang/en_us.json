@@ -1,0 +1,11 @@
+{
+  "key.atlasshader.packs": "Shader Packs",
+  "key.atlasshader.profiler": "Profiler Overlay (ms per pass)",
+  "key.atlasshader.reload": "Reload Shader Pack",
+  "key.atlasshader.toggle": "Toggle Shaders",
+  "key.atlasshader.wireframe": "Wireframe (debug mode, singleplayer)",
+  "key.category.atlasshader.main": "AtlasShader",
+  "key.atlasshader.rt": "Toggle ray tracing (AtlasShader RT)",
+  "key.atlasshader.snapshot": "Debug Snapshot (position, settings, screenshot)",
+  "key.atlasshader.photo": "Photo Mode (noise-free screenshot)"
+}

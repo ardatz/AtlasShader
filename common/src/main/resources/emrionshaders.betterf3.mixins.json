@@ -1,7 +1,0 @@
-{
-  "required": false,
-  "package": "dev.emrion.shaders.mod.mixin.betterf3",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["FpsModuleMixin"],
-  "injectors": { "defaultRequire": 0 }
-}

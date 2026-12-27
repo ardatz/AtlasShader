@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sums a VMA detailed-stats JSON (written by the autotest `mem` step with -Demrion.debug.vram=true) by owner.
+"""Sums a VMA detailed-stats JSON (written by the autotest `mem` step with -Datlasshader.debug.vram=true) by owner.
 
-usage: vram_report.py emrion-vma-N.json [--all]
+usage: vram_report.py atlasshader-vma-N.json [--all]
 Prints MiB per category for device-local memory types, plus VMA block slack (block bytes not used by allocations)."""
 import json, re, sys
 from collections import defaultdict
@@ -12,15 +12,15 @@ RULES = [  # (category, regex on the allocation name); first match wins
     ("PBR block atlas specular", r"^tex minecraft:textures/atlas/blocks_s\.png$"),
     ("PBR other atlases", r"^tex .*atlas/.*_[ns]\.png$"),
     ("MC other atlases", r"^tex .*textures/atlas/"),
-    ("ours: SSBO", r"^raw emrion (ssbo|buffer)|^raw emrion \d+$"),
+    ("ours: SSBO", r"^raw atlasshader (ssbo|buffer)|^raw atlasshader \d+$"),
     ("ours: floodfill_img(+copy)", r"floodfill"),
-    ("ours: voxel/wsr/puddle/leaves images", r"^raw emrion .*(voxel|wsr|puddle|leaves)"),
+    ("ours: voxel/wsr/puddle/leaves images", r"^raw atlasshader .*(voxel|wsr|puddle|leaves)"),
     ("ours: other raw", r"^raw "),
-    ("ours: shadow maps", r"^tex emrion shadow"),
-    ("ours: colortex alt", r"^tex emrion colortex\d+ alt$"),
-    ("ours: colortex main", r"^tex emrion colortex\d+$"),
-    ("ours: depth copies", r"^tex emrion depthtex"),
-    ("ours: other textures", r"^tex emrion"),
+    ("ours: shadow maps", r"^tex atlasshader shadow"),
+    ("ours: colortex alt", r"^tex atlasshader colortex\d+ alt$"),
+    ("ours: colortex main", r"^tex atlasshader colortex\d+$"),
+    ("ours: depth copies", r"^tex atlasshader depthtex"),
+    ("ours: other textures", r"^tex atlasshader"),
     ("MC chunk sections (UberBuffer)", r"(?i)^buf .*(section|chunk|UberBuffer)"),
     ("MC render targets", r"(?i)^tex .*(main|target|depth|color|framebuffer|lightmap)"),
     ("MC other textures", r"^tex "),

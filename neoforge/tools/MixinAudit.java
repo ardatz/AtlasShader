@@ -11,7 +11,7 @@ import org.objectweb.asm.tree.*;
  * for @At INVOKE/FIELD/NEW/RETURN/TAIL. HEAD always matches; CONSTANT/LOAD/STORE and @Local are not compared (review those by
  * hand in patched classes). Each differing point needs a look at NeoForge's patch (userdev jar, patches/...java.patch).
  * Usage (ASM 9 jars from the Gradle cache, after ./gradlew :common:classes :neoforge:compileJava):
- *   java -cp asm.jar:asm-tree.jar neoforge/tools/MixinAudit.java common/build/classes/java/main/dev/emrion/shaders/mod/mixin \
+ *   java -cp asm.jar:asm-tree.jar neoforge/tools/MixinAudit.java common/build/classes/java/main/dev/atlasshader/mod/mixin \
  *     <loom minecraft-merged.jar>:<sodium-fabric.jar>:<bbe-fabric.jar> \
  *     neoforge/build/moddev/artifacts/minecraft-patched-<ver>.jar:<sodium-neoforge nested mod jar>:<bbe-neoforge.jar>
  */
@@ -60,7 +60,7 @@ public class MixinAudit {
 						String type = an.desc.substring(an.desc.lastIndexOf('/') + 1, an.desc.length() - 1);
 						if (type.equals("Shadow") || type.equals("Accessor") || type.equals("Invoker") || type.equals("Overwrite")) {
 							if (type.equals("Shadow") || type.equals("Overwrite")) {
-								String name = m.name.startsWith("emrion$") ? null : m.name;
+								String name = m.name.startsWith("atlasshader$") ? null : m.name;
 								if (name != null && find(nt, name, m.desc).isEmpty() && !find(vt, name, m.desc).isEmpty()) { System.out.println("MISSING " + type + " method " + cn.name + "." + name + m.desc); issues++; }
 							}
 							continue;
