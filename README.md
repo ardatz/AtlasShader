@@ -21,7 +21,7 @@ AtlasShader is not sponsored or endorsed by NVIDIA.
 
 ![Emberlight](docs/branding/emberlight-banner.png)
 
-*Formerly "Emrion Shaders". Version 0.1.0-alpha.1, see [CHANGELOG.md](CHANGELOG.md).*
+*Formerly "Emrion Shaders". AtlasShader version 0.1.0; [CHANGELOG.md](CHANGELOG.md) is Emberlight's history.*
 
 Emberlight is a Fabric and NeoForge mod for Minecraft Java **26.3** that runs OptiFine/Iris shaderpacks on Minecraft's new **Vulkan**
 renderer. Iris only works on OpenGL; Emberlight fills that gap.
@@ -36,7 +36,7 @@ On top of the pack it can add:
 When you select a pack, Emberlight converts it once into SPIR-V shaders and a fixed frame plan and caches the result. After
 that it renders through Minecraft's own Vulkan backend, with every pipeline built at load time, so there is no shader stutter.
 
-**This is an alpha.** Expect bugs and keep backups of your worlds. It has been tested on one machine (NVIDIA RTX 4070 Ti, Linux).
+Expect bugs and keep backups of your worlds. It has been tested on one machine (NVIDIA RTX 4070 Ti, Linux).
 
 ## Requirements
 
@@ -56,12 +56,12 @@ that it renders through Minecraft's own Vulkan backend, with every pipeline buil
 ## Installation
 
 1. Install Fabric Loader and Fabric API for Minecraft 26.3.
-2. Put `emberlight-fabric-0.1.0-alpha.3.jar` into `mods/`.
+2. Put `emberlight-fabric-0.1.0.jar` into `mods/`.
 3. Put Sodium `sodium-fabric-0.9.4-beta.2+mc26.3.jar` ([Modrinth](https://modrinth.com/mod/sodium)) into `mods/` too:
    terrain is meshed and drawn by Sodium, as under Iris. Without it Fabric refuses to start and names the missing mod. If
    Fabric says *"Incompatible mods found … Emberlight … Sodium"*, your Sodium is the wrong version: switch to 0.9.4-beta.2.
    Don't remove Emberlight; Fabric's suggestion is misleading here.
-   On NeoForge instead: `emberlight-neoforge-0.1.0-alpha.3.jar` and Sodium's NeoForge build
+   On NeoForge instead: `emberlight-neoforge-0.1.0.jar` and Sodium's NeoForge build
    (`sodium-neoforge-0.9.4-beta.2+mc26.3.jar`).
 4. Set the graphics API to Vulkan (see above) and restart.
 5. Put shaderpacks (zip or folder) into `shaderpacks/`, as for Iris. Iris settings files (`<pack>.txt`) next to them are

@@ -6,7 +6,7 @@
   "format": 1,
   "id": "emberlight-rtx",
   "name": "Emberlight RTX",
-  "version": "0.1.0-alpha",
+  "version": "0.1.0",
   "authors": ["Emberlight"],
   "description": "Ray-traced shadows, GI, reflections, emissive area lights and god rays. Subtle it is not.",
   "license": "MIT",
