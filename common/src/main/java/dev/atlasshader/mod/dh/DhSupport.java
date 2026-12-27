@@ -7,7 +7,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 /**
- * Entry point of the Distant Horizons support ({@code -Datlasshader.dh=true}). Nothing here references DH's classes, so it
+ * Entry point of the Distant Horizons support (on when DH is installed; {@code -Datlasshader.dh=false} turns it off). Nothing here references DH's classes, so it
  * loads without the mod; {@link DhBridge} does and is only touched when DH is installed.
  */
 public final class DhSupport {

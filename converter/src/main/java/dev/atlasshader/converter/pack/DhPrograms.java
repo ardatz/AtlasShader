@@ -6,7 +6,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
- * Distant Horizons terrain through the pack's own {@code dh_terrain} program. Off unless {@code -Datlasshader.dh=true}.
+ * Distant Horizons terrain through the pack's own {@code dh_terrain} program. Off unless {@code atlasshader.dh} is true (the mod sets it when DH is installed).
  *
  * <p>Iris lets DH draw before the vanilla terrain, which then paints over it. Here DH draws after it into the same colour
  * targets with a depth buffer of its own, so its fragments have to stay off every pixel vanilla geometry already covers.

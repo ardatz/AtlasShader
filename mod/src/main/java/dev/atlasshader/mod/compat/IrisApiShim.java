@@ -14,8 +14,9 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 public final class IrisApiShim implements PreLaunchEntrypoint {
 	@Override
 	public void onPreLaunch() {
-		AtlasShaderClient.aliasProperties();
 		FabricLoader loader = FabricLoader.getInstance();
+		// Distant Horizons support is on whenever DH is installed (-Datlasshader.dh=false turns it off); set before anything reads it
+		if (System.getProperty("atlasshader.dh") == null && loader.isModLoaded("distanthorizons")) System.setProperty("atlasshader.dh", "true");
 		if (loader.isModLoaded("iris")) {
 			AtlasShaderClient.LOG.info("Iris is installed: not providing the Iris API");
 			return;

@@ -44,15 +44,6 @@ public final class AtlasShaderClient {
 		return p;
 	}
 
-	/**
-	 * The code reads the old {@code -Datlasshader.*} names; every {@code -Datlasshader.*} property is copied to its {@code atlasshader.*}
-	 * name (the new name wins). Called at pre-launch, before anything reads them.
-	 */
-	public static void aliasProperties() {
-		for (String k : System.getProperties().stringPropertyNames())
-			if (k.startsWith("atlasshader.")) System.setProperty("atlasshader." + k.substring("atlasshader.".length()), System.getProperty(k));
-	}
-
 	/** True once the client started on the Vulkan backend. Every hook checks this and stays inert otherwise. */
 	private static boolean active;
 

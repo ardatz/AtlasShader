@@ -15,11 +15,8 @@ import net.neoforged.neoforge.event.TagsUpdatedEvent;
 
 public final class NeoForgePlatform implements Platform {
 	public NeoForgePlatform() {
-		// -Datlasshader.* -> atlasshader.* (AtlasShaderClient.aliasProperties; Fabric runs it at pre-launch). The first Platform use is
-		// SodiumMixinPlugin during mixin bootstrap, before any mixin reads a property. Inlined: loading AtlasShaderClient
-		// this early would load Minecraft classes before their mixins apply.
-		for (String k : System.getProperties().stringPropertyNames())
-			if (k.startsWith("atlasshader.")) System.setProperty("atlasshader." + k.substring("atlasshader.".length()), System.getProperty(k));
+		// Distant Horizons support is on whenever DH is installed (-Datlasshader.dh=false turns it off); set before anything reads it
+		if (System.getProperty("atlasshader.dh") == null && isModLoaded("distanthorizons")) System.setProperty("atlasshader.dh", "true");
 	}
 
 	@Override public Path gameDir() { return FMLPaths.GAMEDIR.get(); }
