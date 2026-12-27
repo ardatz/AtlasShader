@@ -7,5 +7,11 @@
   "key.category.atlasshader.main": "AtlasShader",
   "key.atlasshader.rt": "Toggle ray tracing (AtlasShader RT)",
   "key.atlasshader.snapshot": "Debug Snapshot (position, settings, screenshot)",
-  "key.atlasshader.photo": "Photo Mode (noise-free screenshot)"
+  "key.atlasshader.photo": "Photo Mode (noise-free screenshot)",
+  "atlasshader.update.question": "A new version is out: %s. Update?",
+  "atlasshader.update.yes": "Update",
+  "atlasshader.update.no": "Later",
+  "atlasshader.update.downloading": "Downloading...",
+  "atlasshader.update.done": "Downloaded. It is installed when you close the game.",
+  "atlasshader.update.failed": "The update could not be downloaded. You will be asked again later."
 }

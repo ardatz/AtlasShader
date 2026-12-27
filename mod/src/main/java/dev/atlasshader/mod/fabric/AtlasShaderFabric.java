@@ -1,6 +1,7 @@
 package dev.atlasshader.mod.fabric;
 
 import dev.atlasshader.mod.AtlasShaderClient;
+import dev.atlasshader.mod.fabric.update.UpdatePrompt;
 import dev.atlasshader.mod.gui.F3Info;
 import dev.atlasshader.mod.gui.LoadingHud;
 import dev.atlasshader.mod.mixin.DebugScreenEntriesAccessor;
@@ -9,6 +10,7 @@ import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -22,6 +24,7 @@ public final class AtlasShaderFabric implements ClientModInitializer {
 	public void onInitializeClient() {
 		AtlasShaderClient.init(KeyMappingHelper::registerKeyMapping);
 		registerF3();
+		ClientTickEvents.END_CLIENT_TICK.register(client -> UpdatePrompt.tick());
 		ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(AtlasShaderClient.command()));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AtlasShaderClient.MOD_ID, "loading"), LoadingHud::extractRenderState);
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
