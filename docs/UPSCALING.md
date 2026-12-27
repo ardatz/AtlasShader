@@ -149,19 +149,12 @@ jitter, which the upscaler sees as slightly softer AO/GI (by < 1 render pixel).
 ## 6. DLSS (NVIDIA DLSS Super Resolution through NGX)
 
 * NGX core is part of the proprietary driver (`libnvidia-ngx.so.1`). The DLSS model (`libnvidia-ngx-dlss.so.<ver>`) comes
-  with the DLSS SDK (`NVIDIA/DLSS` on GitHub, `lib/Linux_x86_64/rel/`). The SDK's documented API is reached through its
-  static library `libnvsdk_ngx.a`, which Java cannot load, so a 100-line C shim (`mod/native/emrion_ngx.c`, ours) links it
-  and exposes a flat C API that `upscale/DlssUpscaler.java` calls through Java FFM (Panama). LWJGL 3.4.3 has no NGX
-  bindings.
-* **Licence (2026-11-14): the shim ships, the models are downloaded.** The RTX SDK licence allows redistribution "as
-  incorporated in object code format into a software application" (§1c) on terms "at least as protective" (§2c), and
-  forbids subjecting the SDK to an open-source licence (§4e). So the shim *source* is MIT (`mod/native/LICENSE`, no
-  NVIDIA source), while the compiled shim, which statically contains `libnvsdk_ngx.a`, is under `LICENSE-DLSS.txt`
-  (NVIDIA's restrictions restated, explicitly outside the LGPL). It is bundled in the jar as
-  `natives/linux-x86_64/libemrion_ngx.so` (built with `build-dlss.sh --shim <file>`; reproducible with the same
-  toolchain) and `natives/windows-x86_64/emrion_ngx.dll` (not built yet: DLSS stays unavailable on Windows until it is
-  added). `DlssFiles` extracts it into `<gameDir>/emberlight/dlss/` at start when missing or different; when that
-  fails (an older shim still loaded by another running game) DLSS stays unavailable instead of loading the other shim.
+  with the DLSS SDK (`NVIDIA/DLSS` on GitHub, `lib/Linux_x86_64/rel/`).
+* **The bridge (2026-12) uses no NVIDIA SDK.** `mod/native/emrion_ngx.cpp` (MIT) opens the driver's NGX core at run time
+  (`libnvidia-ngx.so.1`; on Windows `_nvngx.dll` from the folder the registry names), declares that binary interface
+  itself and exposes a flat C API that `upscale/DlssUpscaler.java` calls through Java FFM. The interface is the driver's,
+  not a documented stable one: a driver update can break it. Both builds are bundled in `natives/`; `DlssFiles` extracts
+  the one for this OS into `<gameDir>/emberlight/dlss/` at start when missing or different.
 * The models (`libnvidia-ngx-dlss(g).so.310.9.16`, `nvngx_dlss(g).dll`, ~67 MB) are never bundled. On the first DLSS or
   DLSS FG selection a consent screen offers to download them, with NVIDIA's `LICENSE.txt`, from
   `raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/` (plain git blobs, not LFS), checked against SHA-256 hashes pinned in
@@ -174,9 +167,8 @@ jitter, which the upscaler sees as slightly softer AO/GI (by < 1 render pixel).
   load it (a modpack could ship a modified one): an unknown or modified file keeps DLSS off with the file's name in the
   reason, and the consent screen offers the download again. No hash cache: the three models hash in ~0.1 s, and a cache
   in the game directory (size + mtime) could be shipped by the same modpack.
-* Windows (untested so far): `powershell -ExecutionPolicy Bypass -File mod/native/build-dlss.ps1 <gameDir>` does the
-  same with the Visual Studio Build Tools (C++ workload) and git: it fetches the SDK's `nvsdk_ngx_d.lib` and
-  `nvngx_dlss.dll`/`nvngx_dlssg.dll`, plus the Vulkan headers from KhronosGroup, and installs `emrion_ngx.dll` next to them.
+* Windows (not yet run on an NVIDIA machine): `build-dlss.ps1 <gameDir>` needs the Visual Studio Build Tools (C++
+  workload) and the Vulkan headers only.
 * Device: an optional "Emberlight DLSS" feature set adds the device extensions NGX requests
   (`NVSDK_NGX_VULKAN_RequiredExtensions`: `VK_NVX_binary_import`, `VK_NVX_image_view_handle`, `VK_KHR_push_descriptor`),
   only when the shim and model are present at start. NGX also lists `VK_EXT_buffer_device_address`; it must not be enabled together
@@ -394,7 +386,7 @@ DLL must be rebuilt in the Windows VM with `build-dlss.ps1` (no source changes n
 `DlssFiles` downloads `lib/Linux_x86_64/rel/libnvidia-ngx-dlssd.so.310.9.16` (48 238 232 B, SHA-256 `a5d59de1…fbfb96`)
 or `lib/Windows_x86_64/rel/nvngx_dlssd.dll` (48 343 664 B, `b49435ae…46cee`) from the same tag of github.com/NVIDIA/DLSS
 (plain git blob, not LFS; checked against the repository's blob hash). Users who already downloaded SR/FG see the download
-tile again (only the missing file is fetched). Like the other models it is never bundled; LICENSE-DLSS.txt, NOTICE and
+tile again (only the missing file is fetched). Like the other models it is never bundled; NOTICE and
 README name it.
 
 ### 11.4 Results (2026-11-16, RTX 4070 Ti, driver 615.78.08, 2560×1386, reference config: RTX, GI high, shadows full, 4 shadow rays, AO, block light 2 rays, refraction/caustics, DLSS Quality + DLSS FG + Reflex on, Sodium beta.5, Complementary Unbound r5.9.3 + EP 1.10.5)

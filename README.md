@@ -7,29 +7,13 @@ The text below is Emberlight's.
 ## Licences
 
 - AtlasShader's code: **LGPL-3.0-only** (`LICENSE`, `COPYING`), like Emberlight.
-- The DLSS bridge binaries (`natives/*/`) contain NVIDIA code and are **not** LGPL: see
-  [LICENSE-DLSS.txt](LICENSE-DLSS.txt). You may not reverse engineer, decompile or disassemble it, or distribute them
-  apart from AtlasShader. They run only on NVIDIA GPUs.
+- The DLSS bridge (`mod/native/`, `natives/*/`): **MIT**, contains no NVIDIA code. It opens the NGX library of the
+  installed NVIDIA driver at run time.
+- NVIDIA's DLSS model files are not part of AtlasShader. They are downloaded from NVIDIA only when you ask, under the
+  [NVIDIA RTX SDKs License](https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt).
 
 This product uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
 AtlasShader is not sponsored or endorsed by NVIDIA.
-
-## NVIDIA DLSS terms
-
-The DLSS bridge binaries include object code from the NVIDIA DLSS SDK, under the
-[NVIDIA RTX SDKs License](https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt). The full terms for users are in
-[LICENSE-DLSS.txt](LICENSE-DLSS.txt). In short, you may not:
-
-- reverse engineer, decompile or disassemble them, or remove their copyright or proprietary notices;
-- copy, sell, rent, sublicense, transfer or distribute them apart from AtlasShader, or modify them;
-- bypass their technical limitations, security or licensing mechanisms;
-- use them in a way that would subject NVIDIA's software to an open source licence;
-- use them where a failure could cause injury, death or catastrophic loss, or in breach of export laws.
-
-They are provided "as is", without warranty. You are responsible for any use that breaks these terms, and your right to
-use them ends if you do. Anyone redistributing AtlasShader must pass on terms at least as protective of NVIDIA as these.
-
-This software contains source code provided by NVIDIA Corporation.
 
 # Emberlight
 
@@ -91,11 +75,9 @@ by downloading you accept NVIDIA's RTX SDK licence, which is saved next to them 
 Restart the game once; after that DLSS can be switched on and off live. If something is missing, the Upscaling and Frame
 Generation pages say *"DLSS unavailable: <reason>"*. Works on Linux and Windows.
 
-The small bridge library Emberlight uses to call DLSS ships inside the jar and contains NVIDIA's NGX SDK library, so it is
-under its own terms ([LICENSE-DLSS.txt](LICENSE-DLSS.txt)), not the LGPL. To build it yourself instead,
-`mod/native/build-dlss.sh <.minecraft>` (or `build-dlss.ps1` on Windows) builds it from NVIDIA's SDK and installs it
-with the model files. A change to `mod/native/*.c|*.cpp` must rebuild both bundled copies (`libemrion_ngx.so` and,
-on Windows with `build-dlss.ps1`, `emrion_ngx.dll`).
+The small bridge AtlasShader uses to call DLSS ships inside the jar (MIT, `mod/native/`, no NVIDIA code). To build it
+yourself, run `mod/native/build-dlss.sh <.minecraft>` (or `build-dlss.ps1` on Windows). A change to
+`mod/native/emrion_ngx.cpp` must rebuild both bundled copies.
 
 NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
 
@@ -270,7 +252,6 @@ LGPL-3.0-only (`LICENSE`, `COPYING`). Iris was used as a specification only; no 
 public API classes (LGPL-3.0, shipped with their own licence files and only loaded when Iris is absent). AMD FidelityFX
 FSR shaders and ported host code are MIT, see `NOTICE`. Shaderpacks are not part of this repository.
 
-**The LGPL does not cover the bundled DLSS binaries.** The DLSS bridge sources in `mod/native/` are MIT
-(`mod/native/LICENSE`); the compiled bridge in the jar (`natives/*/`) contains NVIDIA's NGX SDK library and is under
-[LICENSE-DLSS.txt](LICENSE-DLSS.txt) and NVIDIA's RTX SDK licence. NVIDIA's DLSS model files are not part of Emberlight;
+**The DLSS bridge is MIT** (`mod/native/LICENSE`), sources and binaries; it contains no NVIDIA code.
+NVIDIA's DLSS model files are not part of Emberlight;
 they are downloaded from NVIDIA only on request.

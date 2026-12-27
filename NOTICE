@@ -3,7 +3,7 @@ Copyright (C) the Emberlight contributors. Licensed under LGPL-3.0-only (LICENSE
 
 AtlasShader is a modified version of Emberlight (https://github.com/EmrionMC/Emberlight), changed from 2026-12 on:
 Distant Horizons support, the Atlas look, Turkish translation, readable TrueType text under shader packs and
-DLSS bridges built separately. See the git history for every change.
+a DLSS bridge rewritten without the NVIDIA SDK. See the git history for every change.
 
 This product includes third-party software:
 
@@ -18,9 +18,9 @@ AMD FidelityFX SDK v1.1.4 (FSR 3.1 upscaler, frame interpolation and optical flo
   sdk/src/components/opticalflow/ffx_opticalflow.cpp and the pacing of
   sdk/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.cpp (same SDK and licence).
 
-NVIDIA DLSS. The DLSS bridge sources (mod/native/) are ours, MIT licensed (mod/native/LICENSE). The compiled bridge bundled
-in the jar (natives/linux-x86_64/libemrion_ngx.so, natives/windows-x86_64/emrion_ngx.dll) contains NVIDIA's NGX SDK
-library from the DLSS SDK v310.9.16, Copyright (c) NVIDIA Corporation, and is NOT under the LGPL: see LICENSE-DLSS.txt.
+NVIDIA DLSS. The DLSS bridge (mod/native/, and its builds natives/linux-x86_64/libemrion_ngx.so and
+natives/windows-x86_64/emrion_ngx.dll) is MIT licensed (mod/native/LICENSE) and contains no NVIDIA code: it opens the NGX
+library of the installed NVIDIA driver at run time.
 NVIDIA's DLSS, DLSS Frame Generation and DLSS Ray Reconstruction model files are not part of this product; the mod downloads them from
 github.com/NVIDIA/DLSS only after the user accepts NVIDIA's RTX SDK licence. This product uses NVIDIA DLSS. NVIDIA,
 NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.

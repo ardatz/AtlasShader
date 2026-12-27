@@ -1,6 +1,6 @@
-The sources in this directory (emrion_ngx.c, emrion_ngx_dlssg.cpp, build-dlss.sh, build-dlss.ps1) are under the MIT
-licence below, unlike the rest of Emberlight (LGPL-3.0-only). They contain no NVIDIA source. The shim binaries built
-from them link NVIDIA's NGX SDK library and are covered by LICENSE-DLSS.txt at the repository root instead.
+The sources in this directory and the DLSS bridge binaries built from them (natives/*/libemrion_ngx.so, emrion_ngx.dll)
+are under the MIT licence below, unlike the rest of AtlasShader (LGPL-3.0-only). They contain no NVIDIA code: the bridge
+opens the NGX library of the installed NVIDIA driver at run time.
 
 MIT License
 

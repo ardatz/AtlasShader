@@ -176,11 +176,9 @@
  "emberlight.t.Tab: options   F#: hide   Ctrl+D: debug mode   Drop packs here to install": "Tab: seçenekler   F#: gizle   Ctrl+D: hata modu   Kurmak için paketi bırak",
  "emberlight.t.#×: renders at twice the window size (four times the pixels, more VRAM) and scales down. The screen shows a zoomed part meanwhile.": "#×: pencerenin iki katı boyutta işler (dört kat piksel, daha fazla VRAM) ve küçültür. Bu sırada ekranda büyütülmüş bir bölüm görünür.",
  "emberlight.t.AtlasShader is a modified version of Emberlight, licensed under LGPL-#.#-only. It is provided as is, without any warranty.": "AtlasShader, Emberlight'ın değiştirilmiş bir sürümüdür ve LGPL-#.#-only ile lisanslanmıştır. Olduğu gibi sunulur, hiçbir garanti verilmez.",
- "emberlight.t.The DLSS bridge files contain NVIDIA software. They are not covered by the LGPL and have their own terms (LICENSE-DLSS.txt in the mod jar).": "DLSS köprü dosyaları NVIDIA yazılımı içerir. LGPL kapsamında değildir, kendi şartları vardır (mod jar'ındaki LICENSE-DLSS.txt).",
- "emberlight.t.Do not reverse engineer, decompile or disassemble them. Do not remove their notices or get around their technical limits.": "Bu dosyalarda tersine mühendislik yapmak, decompile ya da disassemble etmek yasaktır. Bildirimlerini kaldırmak ve teknik sınırlarını aşmak da yasaktır.",
- "emberlight.t.Do not copy, sell, rent or distribute them apart from AtlasShader. Use them only with NVIDIA GPUs.": "Bu dosyaları AtlasShader'dan ayrı kopyalamak, satmak, kiralamak ya da dağıtmak yasaktır. Yalnızca NVIDIA ekran kartlarıyla kullanılır.",
- "emberlight.t.Do not use them where a failure could cause injury, death or serious damage. You are responsible for any use that breaks these terms.": "Arızası yaralanmaya, ölüme ya da ağır zarara yol açabilecek yerlerde kullanma. Bu şartları çiğneyen her kullanımın sorumluluğu sana aittir.",
  "emberlight.t.AtlasShader is not sponsored or endorsed by NVIDIA.": "AtlasShader, NVIDIA tarafından desteklenmez ya da onaylanmaz.",
  "emberlight.t.About": "Hakkında",
- "emberlight.t.NVIDIA licence": "NVIDIA lisansı"
+ "emberlight.t.NVIDIA licence": "NVIDIA lisansı",
+ "emberlight.t.The DLSS bridge in this mod is MIT licensed and contains no NVIDIA code. It talks to the NVIDIA driver on your computer.": "Bu moddaki DLSS köprüsü MIT lisanslıdır ve NVIDIA kodu içermez. Bilgisayarındaki NVIDIA sürücüsüyle konuşur.",
+ "emberlight.t.NVIDIA's DLSS files are not part of this mod. They are downloaded from NVIDIA only when you ask, under NVIDIA's own licence.": "NVIDIA'nın DLSS dosyaları bu modun parçası değildir. Yalnızca sen istediğinde, NVIDIA'nın kendi lisansıyla NVIDIA'dan indirilir."
 }

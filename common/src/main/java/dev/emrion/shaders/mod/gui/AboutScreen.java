@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
-/** Licences and the terms that come with the bundled NVIDIA DLSS bridge. */
+/** Licences and where the NVIDIA DLSS files come from. */
 public final class AboutScreen extends EmberScreen {
 	public AboutScreen(@Nullable Screen parent) {
 		super(Component.literal("About"), parent);
@@ -21,13 +21,9 @@ public final class AboutScreen extends EmberScreen {
 		note(() -> Component.literal("AtlasShader is a modified version of Emberlight, licensed under LGPL-3.0-only. It is provided as is, without any warranty."), TEXT);
 		space(4);
 		section("NVIDIA DLSS");
-		note(() -> Component.literal("The DLSS bridge files contain NVIDIA software. They are not covered by the LGPL and have their own terms (LICENSE-DLSS.txt in the mod jar)."), TEXT);
+		note(() -> Component.literal("The DLSS bridge in this mod is MIT licensed and contains no NVIDIA code. It talks to the NVIDIA driver on your computer."), TEXT);
 		space(4);
-		note(() -> Component.literal("Do not reverse engineer, decompile or disassemble them. Do not remove their notices or get around their technical limits."), TEXT);
-		space(4);
-		note(() -> Component.literal("Do not copy, sell, rent or distribute them apart from AtlasShader. Use them only with NVIDIA GPUs."), TEXT);
-		space(4);
-		note(() -> Component.literal("Do not use them where a failure could cause injury, death or serious damage. You are responsible for any use that breaks these terms."), TEXT);
+		note(() -> Component.literal("NVIDIA's DLSS files are not part of this mod. They are downloaded from NVIDIA only when you ask, under NVIDIA's own licence."), TEXT);
 		space(4);
 		note(() -> Component.literal("AtlasShader is not sponsored or endorsed by NVIDIA."), TEXT);
 		space(4);

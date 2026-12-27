@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.function.LongConsumer;
 
 /**
- * The DLSS files on disk: the shim bundled in the jar (LICENSE-DLSS.txt) is extracted, NVIDIA's models are downloaded
+ * The DLSS files on disk: the shim bundled in the jar (MIT, mod/native) is extracted, NVIDIA's models are downloaded
  * from NVIDIA's GitHub only after the user agreed to NVIDIA's licence, and checked against pinned hashes.
  */
 public final class DlssFiles {

@@ -117,7 +117,7 @@ def compileFsr3Fg = tasks.register('compileFsr3Fg', CompileFsr3Fg) {
 sourceSets.main.resources.srcDir(compileFsr3Fg)
 
 processResources {
-	from rootProject.file('LICENSE-DLSS.txt') // terms of the bundled DLSS shim in natives/
+	from(rootProject.file('mod/native/LICENSE')) { rename { 'LICENSE-DLSS-bridge.txt' } } // the DLSS bridge in natives/ (MIT)
 	from rootProject.files('LICENSE', 'COPYING', 'NOTICE')
 	from(file('src/main/glsl/fidelityfx/LICENSE.txt')) { rename { 'LICENSE-FidelityFX.txt' } }
 }
