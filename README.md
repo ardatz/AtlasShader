@@ -1,3 +1,20 @@
+# AtlasShader
+
+**AtlasShader is a modified version of [Emberlight](https://github.com/EmrionMC/Emberlight)** (changed from December 2026:
+Distant Horizons support, the Atlas look, Turkish translation, readable sign and name tag text under shader packs).
+The text below is Emberlight's.
+
+## Licences
+
+- AtlasShader's code: **LGPL-3.0-only** (`LICENSE`, `COPYING`), like Emberlight.
+- The DLSS bridge binary (`natives/linux-x86_64/libemrion_ngx.so`) contains NVIDIA code and is **not** LGPL: see
+  [LICENSE-DLSS.txt](LICENSE-DLSS.txt). You may not reverse engineer, decompile or disassemble it, or distribute it
+  apart from AtlasShader. It runs only on NVIDIA GPUs.
+- DLSS in this build works on **Linux only**; on Windows use FSR.
+
+This product uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
+AtlasShader is not sponsored or endorsed by NVIDIA.
+
 # Emberlight
 
 ![Emberlight](docs/branding/emberlight-banner.png)
