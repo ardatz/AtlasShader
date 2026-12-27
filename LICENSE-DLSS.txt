@@ -5,15 +5,16 @@ AtlasShader is a modified version of Emberlight (https://github.com/EmrionMC/Emb
 This file covers the compiled DLSS bridge ("shim") shipped inside the AtlasShader jar:
 
     natives/linux-x86_64/libemrion_ngx.so
+    natives/windows-x86_64/emrion_ngx.dll
 
-and its copy that AtlasShader extracts into <game dir>/emberlight/dlss/. It was built by the AtlasShader maintainer
-from mod/native/ with NVIDIA's DLSS SDK. This binary is NOT covered by the GNU LGPL-3.0 that covers the rest of
-AtlasShader, nor by the MIT licence of its source code (mod/native/LICENSE). No Windows bridge is shipped.
+and their copies that AtlasShader extracts into <game dir>/emberlight/dlss/. They were built by the AtlasShader maintainer
+from mod/native/ with NVIDIA's DLSS SDK. These binaries are NOT covered by the GNU LGPL-3.0 that covers the rest of
+AtlasShader, nor by the MIT licence of their source code (mod/native/LICENSE).
 
 1. What they contain
 
    a. Emberlight's bridge code (mod/native/emrion_ngx.c, emrion_ngx_dlssg.cpp), MIT licensed.
-   b. NVIDIA's NGX SDK library (libnvsdk_ngx.a on Linux, nvsdk_ngx_d.lib on Windows) from the NVIDIA DLSS SDK
+   b. NVIDIA's NGX SDK library (libnvsdk_ngx.a on Linux, nvsdk_ngx_s.lib on Windows) from the NVIDIA DLSS SDK
       v310.9.16, Copyright (c) NVIDIA Corporation. All rights reserved. It is licensed to the AtlasShader maintainer
       under the NVIDIA RTX SDKs License (https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt) and is
       redistributed here only in object code form, incorporated into AtlasShader.

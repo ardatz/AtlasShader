@@ -7,10 +7,9 @@ The text below is Emberlight's.
 ## Licences
 
 - AtlasShader's code: **LGPL-3.0-only** (`LICENSE`, `COPYING`), like Emberlight.
-- The DLSS bridge binary (`natives/linux-x86_64/libemrion_ngx.so`) contains NVIDIA code and is **not** LGPL: see
-  [LICENSE-DLSS.txt](LICENSE-DLSS.txt). You may not reverse engineer, decompile or disassemble it, or distribute it
-  apart from AtlasShader. It runs only on NVIDIA GPUs.
-- DLSS in this build works on **Linux only**; on Windows use FSR.
+- The DLSS bridge binaries (`natives/*/`) contain NVIDIA code and are **not** LGPL: see
+  [LICENSE-DLSS.txt](LICENSE-DLSS.txt). You may not reverse engineer, decompile or disassemble it, or distribute them
+  apart from AtlasShader. They run only on NVIDIA GPUs.
 
 This product uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
 AtlasShader is not sponsored or endorsed by NVIDIA.
