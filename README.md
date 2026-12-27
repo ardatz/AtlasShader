@@ -14,6 +14,23 @@ The text below is Emberlight's.
 This product uses NVIDIA DLSS. NVIDIA, NVIDIA RTX and DLSS are trademarks of NVIDIA Corporation.
 AtlasShader is not sponsored or endorsed by NVIDIA.
 
+## NVIDIA DLSS terms
+
+The DLSS bridge binaries include object code from the NVIDIA DLSS SDK, under the
+[NVIDIA RTX SDKs License](https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt). The full terms for users are in
+[LICENSE-DLSS.txt](LICENSE-DLSS.txt). In short, you may not:
+
+- reverse engineer, decompile or disassemble them, or remove their copyright or proprietary notices;
+- copy, sell, rent, sublicense, transfer or distribute them apart from AtlasShader, or modify them;
+- bypass their technical limitations, security or licensing mechanisms;
+- use them in a way that would subject NVIDIA's software to an open source licence;
+- use them where a failure could cause injury, death or catastrophic loss, or in breach of export laws.
+
+They are provided "as is", without warranty. You are responsible for any use that breaks these terms, and your right to
+use them ends if you do. Anyone redistributing AtlasShader must pass on terms at least as protective of NVIDIA as these.
+
+This software contains source code provided by NVIDIA Corporation.
+
 # Emberlight
 
 ![Emberlight](docs/branding/emberlight-banner.png)

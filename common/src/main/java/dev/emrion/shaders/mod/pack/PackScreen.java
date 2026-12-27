@@ -70,7 +70,7 @@ public final class PackScreen extends EmberScreen {
 						+ "Also a key (Controls, unbound) and /emberlight photo [scale] [samples]. Esc cancels."));
 		options = button("Shader Options...", this::openOptions);
 		options.active = PackManager.optionSession() != null;
-		footer(options, primary("Done", this::onClose));
+		footer(options, button("About", () -> minecraft.gui.setScreen(new dev.emrion.shaders.mod.gui.AboutScreen(this))), primary("Done", this::onClose));
 	}
 
 	private Tile packTile(@Nullable String pack) {
