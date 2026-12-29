@@ -145,6 +145,14 @@ public final class PackManager {
 	private static @Nullable Prepared current;
 	private static @Nullable PackRuntime runtime;
 	private static @Nullable FrameExecutor executor;
+	/**
+	 * A released runtime's memory goes back two submits later (MC's destroy queue): the next one is built this many level
+	 * frames after it, so the two never share VRAM.
+	 */
+	private static final int RELEASE_FRAMES = 3;
+	private static long levelFrame, releasedFrame = -RELEASE_FRAMES;
+	/** A runtime build waits for {@link #RELEASE_FRAMES}; those frames render without the pack. */
+	private static boolean buildPending;
 	private static @Nullable UniformSystem uniforms;
 	/** Since when the level's dimension waits for its pack runtime (nanoTime, 0 = none waits): {@link #switching}. */
 	private static volatile long switchStart;
@@ -567,6 +575,11 @@ public final class PackManager {
 		return executor != null && selected != null;
 	}
 
+	/** True for the few frames between a released runtime and its successor. */
+	public static boolean rebuilding() {
+		return buildPending;
+	}
+
 	public static boolean enabled() {
 		return enabled;
 	}
@@ -619,6 +632,7 @@ public final class PackManager {
 	/** LevelRenderer.render HEAD (the level projection is known; Iris: beginLevelRendering). */
 	public static void onLevelStart(float partialTick) {
 		try {
+			levelFrame++;
 			if (!enabled) {
 				park();
 				return;
@@ -651,20 +665,21 @@ public final class PackManager {
 				if (p != null && p.generation() == generation && p.source() == l && p.folder().equals(folder)) install(l, p, mc, true);
 				else if (!preparing) prepare(l, folder);
 			}
+			var main = mc.gameRenderer.mainRenderTarget();
 			if (runtime != null) {
-				var main = mc.gameRenderer.mainRenderTarget();
 				if (main.width != runtime.displayWidth || main.height != runtime.displayHeight || runtime.atlasGeneration != PbrAtlases.generation()
-						|| runtime.upscaleGeneration != dev.atlasshader.mod.upscale.Upscaling.generation()) {
-					try {
-						resize(loaded, main.width, main.height);
-					} catch (RuntimeException e) {
-						if (!dev.atlasshader.mod.photo.PhotoMode.scaleFailed(e)) throw e;
-						resize(loaded, mc.getWindow().getWidth(), mc.getWindow().getHeight()); // back at window size; this one frame renders vanilla
-						return;
-					}
-				} else residencyRetry(main.width, main.height);
-				executor.levelStart(partialTick);
+						|| runtime.upscaleGeneration != dev.atlasshader.mod.upscale.Upscaling.generation()) resize(loaded, main.width, main.height);
+				else residencyRetry(main.width, main.height);
+			} else if (buildPending && current != null) {
+				try {
+					resize(loaded, main.width, main.height);
+				} catch (RuntimeException e) {
+					if (!dev.atlasshader.mod.photo.PhotoMode.scaleFailed(e)) throw e;
+					resize(loaded, mc.getWindow().getWidth(), mc.getWindow().getHeight()); // back at window size; this one frame renders vanilla
+					return;
+				}
 			}
+			if (runtime != null) executor.levelStart(partialTick);
 		} catch (Throwable t) {
 			fail("Shader pack " + selected + " failed", t);
 		}
@@ -848,7 +863,11 @@ public final class PackManager {
 			offDeviceLabel = l;
 			offDeviceFrames = 0;
 		}
-		if (offDeviceLabel == null || ++offDeviceFrames < 120) return;
+		if (offDeviceLabel == null) {
+			if (offDeviceRetries > 0 && ++offDeviceFrames > 240) offDeviceRetries = 0; // the last rebuild stayed on the card
+			return;
+		}
+		if (++offDeviceFrames < 120) return;
 		if (offDeviceRetries >= 3) {
 			AtlasShaderClient.LOG.warn("Pack target {} is still in system memory after 3 tries: VRAM is full, expect very low FPS", offDeviceLabel);
 			offDeviceLabel = null;
@@ -858,12 +877,19 @@ public final class PackManager {
 		dev.atlasshader.mod.debug.HitchLog.count(dev.atlasshader.mod.debug.HitchLog.VRAM_RETRY, 1);
 		AtlasShaderClient.LOG.warn("Pack target {} landed in system memory (VRAM was full); recreating the targets (try {})", offDeviceLabel, offDeviceRetries);
 		offDeviceLabel = null;
-		resize(loaded, width, height);
-		if (dev.atlasshader.mod.vk.VramResidency.takeOffDevice() == null) offDeviceRetries = 0;
-		else offDeviceLabel = "(still)";
+		offDeviceFrames = 0;
+		resize(loaded, width, height); // builds a few frames later; a target that lands off the card again is reported then
 	}
 
 	private static void resize(Loaded l, int width, int height) {
+		releaseRuntime();
+		// a fallback retry (retries > 0) goes on at once: it is inside one build
+		if (retries == 0 && levelFrame - releasedFrame < RELEASE_FRAMES) {
+			buildPending = true;
+			dev.atlasshader.mod.upscale.Upscaling.setSizes(width, height, width, height, false);
+			return;
+		}
+		buildPending = false;
 		long start = System.nanoTime();
 		try {
 			resizeTimed(l, width, height);
@@ -885,10 +911,16 @@ public final class PackManager {
 		}
 	}
 
-	private static void resizeTimed(Loaded l, int width, int height) {
-		if (runtime != null) runtime.destroyLater();
+	private static void releaseRuntime() {
+		if (runtime != null) {
+			runtime.destroyLater();
+			releasedFrame = levelFrame;
+		}
 		runtime = null;
 		executor = null;
+	}
+
+	private static void resizeTimed(Loaded l, int width, int height) {
 		var dim = l.manifest().dimensions().get(current.folder());
 		// upscale only once the running version was converted for it (requested: applied, or unavailable for this pack)
 		var mrt = l.manifest().rt();
@@ -986,11 +1018,10 @@ public final class PackManager {
 	}
 
 	private static void deactivateKeepingFormats() {
-		if (runtime != null) runtime.destroyLater();
+		releaseRuntime();
+		buildPending = false;
 		PackRuntime.releaseShared();
 		if (current != null) current.pipelines().destroyLater();
-		executor = null;
-		runtime = null;
 		current = null;
 		uniforms = null;
 	}

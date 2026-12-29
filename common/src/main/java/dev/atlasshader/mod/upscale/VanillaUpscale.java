@@ -83,7 +83,7 @@ public final class VanillaUpscale {
 		var mc = Minecraft.getInstance();
 		var camera = mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
 		boolean fg = FrameGenConfig.effective() != FrameGenConfig.Mode.OFF;
-		frame = AtlasShaderClient.active() && !PackManager.running() && !camera.isPanoramicMode && (UpscaleConfig.effective() != UpscaleConfig.Mode.OFF || fg);
+		frame = AtlasShaderClient.active() && !PackManager.running() && !PackManager.rebuilding() && !camera.isPanoramicMode && (UpscaleConfig.effective() != UpscaleConfig.Mode.OFF || fg);
 		if (!frame) {
 			release();
 			return;
