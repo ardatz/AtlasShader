@@ -39,7 +39,8 @@ public final class UpdatePrompt {
         }
         Minecraft mc = Minecraft.getInstance();
         Screen menu = mc.gui.screen();
-        if (!(menu instanceof TitleScreen || menu != null && menu.getClass().getName().equals("atlasmenu.AtlasScreen"))) {
+        if (!(menu instanceof TitleScreen || menu != null && menu.getClass().getName().equals("atlasmenu.AtlasScreen")
+                || menu != null && menu.getClass().getName().equals("atlas.Title"))) {
             return;
         }
         asked = true;
