@@ -61,7 +61,7 @@ Expect bugs and keep backups of your worlds. It has been tested on one machine (
    terrain is meshed and drawn by Sodium, as under Iris. Without it Fabric refuses to start and names the missing mod. If
    Fabric says *"Incompatible mods found … Emberlight … Sodium"*, your Sodium is the wrong version: switch to 0.9.4-beta.2.
    Don't remove Emberlight; Fabric's suggestion is misleading here.
-   On NeoForge instead: `atlasshader-neoforge-0.1.5.jar` and Sodium's NeoForge build
+   On NeoForge instead: `atlasshader-neoforge-0.1.6.jar` and Sodium's NeoForge build
    (`sodium-neoforge-0.9.4-beta.2+mc26.3.jar`).
 4. Set the graphics API to Vulkan (see above) and restart.
 5. Put shaderpacks (zip or folder) into `shaderpacks/`, as for Iris. Iris settings files (`<pack>.txt`) next to them are
