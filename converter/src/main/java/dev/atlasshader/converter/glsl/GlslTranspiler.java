@@ -680,6 +680,63 @@ public final class GlslTranspiler implements Transpiler {
 
 		final boolean dh; // a Distant Horizons program, in every stage
 
+		/** Rebuilds the five attributes of Distant Horizons' 24 B vertex from the mod's records (written by dh.DhQuads). */
+		private static final String DH_PULL = """
+				layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer EmrDhData { uvec4 d[]; };
+				uvec4 emr_dh_Position, emr_dh_Extra, emr_dh_Offset, emr_dh_UvNormal;
+				vec4 emr_dh_Color;
+				uvec4 emr_dhBytes(uint v) { return uvec4(v, v >> 8, v >> 16, v >> 24) & 255u; }
+				bool emr_dhFetch() {
+					EmrDhData b = EmrDhData(emr_draw.emr_dhData);
+					uint quad = uint(gl_VertexIndex) >> 2, corner = uint(gl_VertexIndex) & 3u;
+					emr_dh_Offset = emr_dh_UvNormal = uvec4(0u);
+					if (emr_draw.emr_dhKind == 2u) { // DH's own vertex
+						uint w = uint(gl_VertexIndex) * 6u;
+						uvec4 v0 = b.d[w >> 2], v1 = b.d[(w >> 2) + 1u];
+						uint v[8] = uint[](v0.x, v0.y, v0.z, v0.w, v1.x, v1.y, v1.z, v1.w);
+						w &= 3u;
+						emr_dh_Position = uvec4(v[w] & 65535u, v[w] >> 16, v[w + 1u] & 65535u, v[w + 1u] >> 16);
+						emr_dh_Color = unpackUnorm4x8(v[w + 2u]);
+						emr_dh_Extra = emr_dhBytes(v[w + 3u]);
+						emr_dh_Offset = emr_dhBytes(v[w + 4u]);
+						emr_dh_UvNormal = emr_dhBytes(v[w + 5u]);
+						return true;
+					}
+					uint wide = emr_draw.emr_dhKind;
+					uvec4 r = b.d[quad << wide];
+					uint light = r.y >> 16 & 255u, face = r.y >> 24 & 7u;
+					uvec4 r2 = wide != 0u ? b.d[(quad << 1) + 1u] : uvec4(0u);
+					if ((r.y >> 31) != 0u) { // a parallelogram in 1/256 blocks
+						ivec3 p = ivec3(int(r.x << 8) >> 8, int(r2.x << 8) >> 8, int(r2.y << 8) >> 8);
+						ivec3 e1 = ivec3(int(r.z << 16) >> 16, int(r.z) >> 16, int(r.y << 16) >> 16);
+						ivec3 e3 = ivec3(int(r2.z << 16) >> 16, int(r2.z) >> 16, int(r2.w << 16) >> 16);
+						if (corner == 1u || corner == 2u) p += e1;
+						if (corner >= 2u) p += e3;
+						emr_dh_Position = uvec4((p >> 8) & 65535, light);
+						emr_dh_Offset = uvec4(p & 255, 1u);
+						emr_dh_Extra = uvec4(r.x >> 24, 0u, 0u, 0u);
+						emr_dh_UvNormal = uvec4(0u, 0u, r2.w >> 16 & 255u, r2.w >> 24);
+						emr_dh_Color = unpackUnorm4x8(r.w);
+						return true;
+					}
+					// a rectangle: per face, which corners lie at the far end of its axes, and DH's micro offsets
+					const uint ends[6] = uint[](0x0451u, 0x1540u, 0x1320u, 0x0231u, 0x2640u, 0x0462u);
+					const uint micro[6] = uint[](0x33131131u, 0x31111333u, 0x0d05070fu, 0x0f07050du, 0x34141c3cu, 0x3c1c1434u);
+					uint end = ends[face] >> (corner * 4u);
+					uint a = r.z & 4095u, c = r.z >> 12 & 4095u;
+					uvec3 size = face < 2u ? uvec3(a, 0u, c) : face < 4u ? uvec3(a, c, 0u) : uvec3(0u, a, c);
+					uvec3 at = uvec3(r.x & 65535u, r.x >> 16, r.y & 65535u) + size * (uvec3(end, end >> 1, end >> 2) & 1u);
+					uint m = (wide != 0u ? r2.y : micro[face]) >> (corner * 8u) & 255u;
+					emr_dh_Position = uvec4(at, light | m << 8);
+					emr_dh_Extra = uvec4(r.z >> 24, face, 0u, 0u);
+					emr_dh_Color = unpackUnorm4x8(wide != 0u && (r2.z >> corner & 1u) != 0u ? r2.x : r.w);
+					return true;
+				}
+				bool emr_dhFetched = emr_dhFetch();
+				""";
+
+		private boolean dhVertex() { return "dh".equals(variant) || "dh_pull".equals(variant); }
+
 		boolean has(String input) { return variantInputs.contains(input); }
 
 		String in(String canon) {
@@ -691,7 +748,7 @@ public final class GlslTranspiler implements Transpiler {
 					default -> {}
 				}
 			}
-			if ("dh".equals(variant)) {
+			if (dhVertex()) {
 				switch (canon) {
 					case "Position" -> { return "emr_dhPosition()"; }
 					case "Color" -> { return "emr_dh_Color"; }
@@ -1297,7 +1354,8 @@ public final class GlslTranspiler implements Transpiler {
 
 		String header(String body) {
 			Set<String> ids = idents(body + String.join("\n", prologue) + String.join("\n", epilogue));
-			if (dh && ids.contains("emr_dhPosition")) ids.add("emr_draw");
+			boolean dhPull = "dh_pull".equals(variant);
+			if (dh && ids.contains("emr_dhPosition") || dhPull) ids.add("emr_draw");
 			if (s.type == StageType.FRAGMENT && fragData.contains(0) && !alphaTest().isEmpty()) ids.add("emr_draw");
 			Map<String, String> helpers = helpers();
 			List<String> usedHelpers = new ArrayList<>();
@@ -1314,7 +1372,9 @@ public final class GlslTranspiler implements Transpiler {
 			}
 			// RT-patched stages only (RtPatcher helpers are always kept with their pointer type): ray queries need GLSL 460
 			StringBuilder h = new StringBuilder(ids.contains("EmrRtVerts") ? "#version 460\n#extension GL_EXT_ray_query : require\n"
-					+ "#extension GL_EXT_buffer_reference : require\n#extension GL_EXT_buffer_reference_uvec2 : require\n" : "#version 450\n");
+					+ "#extension GL_EXT_buffer_reference : require\n#extension GL_EXT_buffer_reference_uvec2 : require\n"
+					: dhPull ? "#version 460\n#extension GL_EXT_buffer_reference : require\n#extension GL_EXT_buffer_reference_uvec2 : require\n"
+					: "#version 450\n");
 			for (Item it : s.items) {
 				if (it.kind != ItemKind.DIRECTIVE) continue;
 				String d = t.get(it.start).text.trim();
@@ -1357,6 +1417,8 @@ public final class GlslTranspiler implements Transpiler {
 				}
 				if (dh && s.type == StageType.VERTEX)
 					h.append(" layout(offset = ").append(VertexLayouts.DH_PUSH_OFFSET).append(") vec3 emr_dhOffset;");
+				if (dhPull) h.append(" layout(offset = ").append(VertexLayouts.DH_PUSH_KIND).append(") uint emr_dhKind; layout(offset = ")
+						.append(VertexLayouts.DH_PUSH_DATA).append(") uvec2 emr_dhData;");
 				h.append(" } emr_draw;\n");
 			}
 			if (ids.contains("emr_dt")) h.append("layout(std140, set = 0, binding = 0) uniform DynamicTransforms { mat4 ModelViewMat; mat4 TextureMat; vec4 ColorModulator; vec3 ModelOffset; } emr_dt;\n");
@@ -1376,7 +1438,8 @@ public final class GlslTranspiler implements Transpiler {
 				for (String[] r : raw)
 					if (ids.contains(r[0])) h.append("layout(location = ").append(r[2]).append(") in ").append(r[1]).append(' ').append(r[0]).append(";\n");
 			}
-			if (dh && s.type == StageType.VERTEX) {
+			if (dhPull) h.append(DH_PULL);
+			else if (dh && s.type == StageType.VERTEX) {
 				String[] types = {"uvec4", "vec4", "uvec4", "uvec4", "uvec4"};
 				for (int i = 0; i < types.length; i++) {
 					String n = VertexLayouts.DH_INPUTS.get(i);

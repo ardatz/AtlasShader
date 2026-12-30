@@ -345,9 +345,18 @@ public final class FrameExecutor {
 	}
 
 	/** The pack's {@code dh_terrain} or {@code dh_water} program and where it draws (dh.DhRenderer); views are in GENERAL. */
-	public record DhPass(dev.atlasshader.mod.vk.VulkanContext ctx, byte[] vertexSpirv, byte[] fragmentSpirv, long set1Layout,
+	public record DhPass(dev.atlasshader.mod.vk.VulkanContext ctx, byte[] vertexSpirv, byte[] pullSpirv, byte[] fragmentSpirv, long set1Layout,
 			java.util.List<String> set0, long set1, int[] dynamicOffsets, long[] colorViews, int[] colorFormats, long depthView,
 			int depthFormat, int width, int height, long whiteView, long lightmapView, boolean water) {}
+
+	private final java.util.Map<String, byte[]> dhSpirv = new java.util.HashMap<>();
+
+	/** Read once: this is asked for in every frame. */
+	private byte[] dhSpirv(String file) throws java.io.IOException {
+		byte[] code = dhSpirv.get(file);
+		if (code == null) dhSpirv.put(file, code = java.nio.file.Files.readAllBytes(pp.dir.resolve(file)));
+		return code;
+	}
 
 	/**
 	 * Null if the running pack has no such DH program. Render thread, between the opaque and the translucent phase: the
@@ -372,16 +381,17 @@ public final class FrameExecutor {
 		}
 		var depth = rt.image("dhdepth", "main");
 		if (depth == null) return null;
-		byte[] vertex, fragment;
+		byte[] vertex, pull, fragment;
 		try {
-			vertex = java.nio.file.Files.readAllBytes(pp.dir.resolve(program.stages().vertex().variants().get("dh")));
-			fragment = java.nio.file.Files.readAllBytes(pp.dir.resolve(program.stages().fragment().spv()));
+			vertex = dhSpirv(program.stages().vertex().variants().get("dh"));
+			pull = dhSpirv(program.stages().vertex().variants().get("dh_pull"));
+			fragment = dhSpirv(program.stages().fragment().spv());
 		} catch (java.io.IOException e) {
 			throw new java.io.UncheckedIOException(e);
 		}
 		int[] offsets = {dynamicOffsets[0], phaseOffset(UniformSystem.Phase.WORLD, GeometryHooks.TERRAIN_SOLID)};
 		var lightmap = (VulkanGpuTextureView) Minecraft.getInstance().gameRenderer.levelLightmap();
-		return new DhPass(rt.ctx, vertex, fragment, pp.setLayout, program.set0().stream().map(s -> s.name()).toList(),
+		return new DhPass(rt.ctx, vertex, pull, fragment, pp.setLayout, program.set0().stream().map(s -> s.name()).toList(),
 				rt.sets[opaque.flipState()], offsets, views, formats, depth.attach, depth.vkFormat, width, height, rt.whiteView(),
 				lightmap.vkImageView(), water);
 	}

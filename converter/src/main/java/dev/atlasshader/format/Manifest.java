@@ -24,7 +24,7 @@ public record Manifest(
 		Map<String, Dimension> dimensions,
 		Rt rt
 ) {
-	public static final int FORMAT_VERSION = 2;
+	public static final int FORMAT_VERSION = 3;
 
 	/** Without the optional {@code rt} section. */
 	public Manifest(int formatVersion, String converterVersion, String cacheKey, PackInfo pack, Environment environment, Options options,

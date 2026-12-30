@@ -64,7 +64,7 @@ final class DhRenderDefinition extends AbstractDhApiRenderDefinition {
 						collecting.add(new DhShadowCasters.Source(buffer, origin.x, origin.y, origin.z));
 						continue;
 					}
-					DhBridge.DRAWS.add(new DhRenderer.Draw(buffer.vertices, buffer.getVertexCount() / 4 * 6,
+					DhBridge.DRAWS.add(new DhRenderer.Draw(buffer, buffer.getVertexCount() / 4 * 6,
 							(float) (origin.x - camera.x), (float) (origin.y - camera.y), (float) (origin.z - camera.z)));
 				}
 			}

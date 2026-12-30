@@ -59,8 +59,8 @@ public final class IrisPrograms {
 		// not an Iris id: the LOD mod's geometry (pack.VoxyPrograms); "position" until it has a layout of its own
 		id("voxy_opaque", null, po);
 		id("voxy_translucent", null, po);
-		id("dh_terrain", null, "dh"); // Distant Horizons' own vertex format (pack.DhPrograms)
-		id("dh_water", null, "dh");
+		id("dh_terrain", null, "dh", "dh_pull"); // Distant Horizons' own vertex format (pack.DhPrograms)
+		id("dh_water", null, "dh", "dh_pull");
 		id("shadow", null, li, pa, po, pcl, pctl);
 		id("shadow_solid", "shadow", ts);
 		id("shadow_cutout", "shadow", ts);
